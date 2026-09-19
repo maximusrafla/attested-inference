@@ -2,7 +2,8 @@
 [PASS] quote is a TPM 2.0 quote answering the regulator's challenge  (PCRs selected [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
 [PASS] quote signature verifies under the key the bundle names  (RSASSA)
 [PASS] disclosure's quote and key hashes match
-[PASS] MAA token verifies against the issuer's published keys  (https://sharedwus.wus.attest.azure.net)
+[PASS] platform token was issued by Microsoft's attestation service  (https://sharedwus.wus.attest.azure.net)
+[PASS] MAA token verifies against the issuer's published keys  (https://sharedwus.wus.attest.azure.net (expiry not enforced: archival check))
 [PASS] MAA reports a compliant tdxvm confidential VM  (tdxvm, azure-compliant-cvm)
 [PASS] MAA nonce equals sha256 of this disclosure  (expected af74315503eb0d3d...)
 [FAIL] quote key is the vTPM attestation key the platform attests (HCLAkPub)  (a different key signed the quote)
@@ -24,4 +25,4 @@ what the regulator established for itself:
 not covered: which IMA policy was loaded (a single unmeasured write on this image); work an
 already-declared process submits to the accelerator; code that never arrives as a file.
 
-16/17 checks passed
+17/18 checks passed
