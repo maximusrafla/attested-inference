@@ -1,0 +1,3 @@
+[FAIL] REPORT_DATA commits to the HCL runtime claims (sha256, then zeros)  (8bb0d9df07875678...)
+[FAIL] HCLAkPub in the hardware-signed claims is the key that signed the quote
+13/15 checks passed

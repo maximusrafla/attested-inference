@@ -1,0 +1,16 @@
+{
+  "ak_pub_sha256": "bd966685130ece45fd11474f8373f58453149f62e4c9a83d6523365da81c8cf5",
+  "baseline_sha256": "bf76ab38a1e602e679fd836b7838516400d5caca152d83d22a068019d9be5fbe",
+  "config_in_measured_window": true,
+  "config_sha256": "cb84cbdc80bdec507c0084f20bd1c444d1ef2169b0831855f33e05f096553229",
+  "declaration_sha256": "a1d55c5d900e60e58a47717bf8410a57bd5c12d198fe899fbc8c4e46d9947c89",
+  "ima_entries_checked": 223,
+  "pcr10_sha256": "21c0131e096f788f54d93394c34d46c894a2f0b929a416a8bd44edbcacebb197",
+  "quote_sha256": "7ec28abadaedbcf78b7b8c177e67de6a2cf15e2a089b6fef4518f759b1429255",
+  "rejected_by": [],
+  "schema": "ccverify.disclosure.v4",
+  "undeclared_entries": 0,
+  "verdict": "accept",
+  "weights_in_measured_window": true,
+  "weights_sha256": "3ed1be86f798afeb07a9f9ab1c750151690e1716298a2d6e5bb6a753a0bf6b68"
+}

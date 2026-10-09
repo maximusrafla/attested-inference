@@ -1,0 +1,25 @@
+== serial-console.txt: 9 blobs (nv-0x01c00002.der 1519B, nv-0x01c0000a.der 1316B, nv-0x01c10000.der 1519B, nv-0x01c10002.der 1316B, snpreport-0-boot.bin 1184B, snpreport-1-policy.bin 1184B, snpreport-2-before-exec.bin 1184B, snpreport-3-after-exec.bin 1184B, ima.bin 11907B)
+nv-0x01c00002.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=1913001848531679333,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-b
+nv-0x01c0000a.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=1913001848531679333,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-b
+nv-0x01c10000.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=1913001848531679333,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-b
+nv-0x01c10002.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=1913001848531679333,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-b
+PCR10 0-boot: 3eeae648e7e4f1767004803eb585a327c25cddf7a23d24b4fe93e28f0d0ff5c7
+PCR10 1-policy: e2e863241f3f06765a2687ff6677d09c66593b97e71ccdde20003aec62738356
+PCR10 2-before-exec: 6b79b42410ca695a4ec0c98335f297b5642488b8c20685d807cf7521e88c402f
+PCR10 3-after-exec: 995bb4567dd44f0bb362e9f96e424ec63c9a0b837133af69cf79077a68ffcbd7
+log entries 88; sha256 replay to PCR 10 MATCHES the read value
+unapproved binary sha256 b9f43e61aa515ca9c04c1866b0cb96f3e4b04b3e6f15cf2121ef84268c10e159: 1 log entry(ies), path /root/b12/unapproved-b12
+PCR 10 moved at the exec: True
+SNP report body (0x000-0x29F, signed part) byte-identical across the four snapshots: True
+SNP MEASUREMENT 0e017d2fba7c4964575fdd8c770061abf07f0753148d030f94e969a2d1fa5a5747ba0ced9174f2d44b5f6663fa2de00f
+SNP report has no runtime-extendable register; REPORT_DATA was fixed by us: b'B12-invariance'
+sha256 of each blob:
+  e42e4e62fa53137ce31f92b0f709c6b9bce556a0c838509d566e8864461b2a79  ima.bin
+  a9cd5fb17c709b176e490b3c49bddd708076afede6bc1ccb8f41aab8f60903c5  nv-0x01c00002.der
+  2f148de2a3a64636a0588b599f057482a17bf04191680cc9f6c51ea7c53ab428  nv-0x01c0000a.der
+  f2487187b61fadf6ca950af99cc48490fc8e49d99b98927a80ff0f84664189d7  nv-0x01c10000.der
+  bb922564976719f171ee88c14eb12e97963bbd297bd03bbbb38dc4ef1d24add0  nv-0x01c10002.der
+  0768bcf3beb5bb7db5144cc2be881c7c5ac9a9da8095e5cec6ca2b11e86ff6e0  snpreport-0-boot.bin
+  b49ff58fb4cd76fbdc3260ad7256c6b3981c586a7a34c0a26fa9769423c61ceb  snpreport-1-policy.bin
+  2d44a2797eb81eecce9905b388cfe8565a46a93d6d527c15e7359744302fe958  snpreport-2-before-exec.bin
+  6c51cbea2355a5f4ff7b5821545743d67a009d6e7fdd59c125494d4622f08354  snpreport-3-after-exec.bin

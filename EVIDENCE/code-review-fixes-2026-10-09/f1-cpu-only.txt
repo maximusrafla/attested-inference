@@ -1,0 +1,9 @@
+F1. The current verifier with --cpu-only: alone (the regulator states there is no GPU), and combined with GPU evidence (refused).
+
+--- after, --cpu-only, token withheld (exit 0)
+[PASS] verifier's own verdict is accept  (accept, reasons [])
+[PASS] disclosure agrees with the verifier's own verdict, reasons and counts  (disclosure accept [] 1315/0; verifier 1315/0)
+GPU checks not run: --cpu-only, the regulator's statement that this machine has no GPU.
+18/18 checks passed
+--- after, --cpu-only with --nras-token (exit 2)
+verify_completeness.py: error: --cpu-only states the machine has no GPU; it cannot be combined with GPU evidence or --gpu

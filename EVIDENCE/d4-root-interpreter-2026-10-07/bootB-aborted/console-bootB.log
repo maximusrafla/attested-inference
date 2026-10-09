@@ -1,0 +1,17 @@
+== vTPM access, serving account, platform quiesce ==
+== IMA policy: written once, after boot (this image's kernel command line is inside a signed UKI) ==
+policy loaded (13 rules)
+policy load form: path; forged for uid: 1000
+log entries after the policy write: 31
+entries naming a policy file: 0
+second write: tee: /sys/kernel/security/ima/policy: Permission denied
+policy file after the first load: ls: cannot access '/sys/kernel/security/ima/policy': No such file or directory
+rm: cannot remove '/home/azureuser/t1/work/svc-out/interp-ccvsvc-dacc966c57022ca7211d047c045b459339cdb31fb3c45d0914d2b00d352bc469.stdin': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/svc-interpreter.out': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/interp-ccvsvc-dacc966c57022ca7211d047c045b459339cdb31fb3c45d0914d2b00d352bc469.argv': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/ref.out': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/accept.out': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/interp-root-1ada09182480ce2d5bd0e5076b5da14a8188a2b443694559b7f0d6e0f4064a9b.argv': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/interp-root-1ada09182480ce2d5bd0e5076b5da14a8188a2b443694559b7f0d6e0f4064a9b.stdin': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/root-interpreter.out': Permission denied
+rm: cannot remove '/home/azureuser/t1/work/svc-out/undeclared-exec.out': Permission denied

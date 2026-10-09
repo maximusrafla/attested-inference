@@ -1,0 +1,7 @@
+vcek/Genoa: ['SEV-Genoa', 'ARK-Genoa']; ARK spki 429a69c9422aa258ee4d8db5fcda9c6470ef15f8cd5a9cebd6cbc7d90b863831; equals pin: True; self-signed: True; signs SEV-Genoa: True; ARK valid 2022-01-26 to 2047-01-26
+vlek/Genoa: ['SEV-VLEK-Genoa', 'ARK-Genoa']; ARK spki 429a69c9422aa258ee4d8db5fcda9c6470ef15f8cd5a9cebd6cbc7d90b863831; equals pin: True; self-signed: True; signs SEV-VLEK-Genoa: True; ARK valid 2022-01-26 to 2047-01-26
+crl/Genoa: issuer CN=ARK-Genoa,O=Advanced Micro Devices,ST=CA,L=Santa Clara,C=US,OU=Engineering; signed by pinned ARK: True; next update 2026-11-09 01:00:00+00:00
+vcek/Milan: ['SEV-Milan', 'ARK-Milan']; ARK spki 9f056bee44377e29308cb5ffa895bdfb62d18881fa6bed8d6f075b0204089cb9; equals pin: True; self-signed: True; signs SEV-Milan: True; ARK valid 2020-10-22 to 2045-10-22
+vlek/Milan: ['SEV-VLEK-Milan', 'ARK-Milan']; ARK spki 9f056bee44377e29308cb5ffa895bdfb62d18881fa6bed8d6f075b0204089cb9; equals pin: True; self-signed: True; signs SEV-VLEK-Milan: True; ARK valid 2020-10-22 to 2045-10-22
+crl/Milan: issuer CN=ARK-Milan,O=Advanced Micro Devices,ST=CA,L=Santa Clara,C=US,OU=Engineering; signed by pinned ARK: True; next update 2026-11-09 01:00:00+00:00
+retained Genoa chain ARK equals today's KDS ARK (whole certificate): True

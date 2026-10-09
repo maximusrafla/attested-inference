@@ -1,0 +1,10 @@
+Loose check (c). Run 3 accept quote with one extra selection, PCR 0 of the SHA-1 bank, re-signed with a software key. Only check 1 is the subject; the key-binding and replay checks fail on both sides for their own reasons.
+
+--- before (exit 1)
+[PASS] quote is a TPM 2.0 quote answering the regulator's challenge  (PCRs selected [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], required 0 to 10)
+[PASS] exported log and quoted boot registers reproduce the quote's pcrDigest  (prefix 1315 of 1315 entries)
+18/21 checks passed
+--- after (exit 1)
+[FAIL] quote is a TPM 2.0 quote answering the regulator's challenge  (PCRs selected [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], required 0 to 10; banks selected ['0xb', '0x4'], required sha256 alone)
+[PASS] exported log and quoted boot registers reproduce the quote's pcrDigest  (prefix 1315 of 1315 entries)
+17/21 checks passed

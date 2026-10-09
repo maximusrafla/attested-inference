@@ -1,0 +1,28 @@
+== serial-console.txt: 9 blobs (nv-0x01c00002.der 1519B, nv-0x01c0000a.der 1316B, nv-0x01c10000.der 1518B, nv-0x01c10002.der 1315B, tdreport-0-boot.bin 1024B, tdreport-1-policy.bin 1024B, tdreport-2-before-exec.bin 1024B, tdreport-3-after-exec.bin 1024B, ima.bin 13146B)
+nv-0x01c00002.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=5767029561198213274,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-a
+nv-0x01c0000a.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=5767029561198213274,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-a
+nv-0x01c10000.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=5767029561198213274,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-a
+nv-0x01c10002.der: issuer CN=EK/AK CA Intermediate,OU=Google Cloud,O=Google LLC,L=Mountain View,ST=California,C=US; subject CN=5767029561198213274,OU=ccv-b12-20261009,O=Google Compute Engine,L=us-central1-a
+PCR10 0-boot: 8e1b7357354a25de21b46032035e906aafd288d00388ec5050f8192d74209cb3
+PCR10 1-policy: cf434b4a1a0ef4158466efe127480ff99beafffa9a5b181be83025865d20ef82
+PCR10 2-before-exec: 7aecaab4f3b69567229a21ede27e68371a6deb4a878f52b5ef5f3ba891f26984
+PCR10 3-after-exec: bb75856e1f821e535b88651416e8ad661767749658a020a032b648d08d53d2d0
+log entries 95; sha256 replay to PCR 10 MATCHES the read value
+unapproved binary sha256 31bd4b7ac47620b86963f42c0620f545e4857d3d756e58261103e94d1c261663: 1 log entry(ies), path /root/b12/unapproved-b12
+PCR 10 moved at the exec: True
+TDX RTMR0: unchanged across the four snapshots (d257dbebc87b0b1bdea0d84a...)
+TDX RTMR1: unchanged across the four snapshots (819136b1f0f7707d534dd270...)
+TDX RTMR2: unchanged across the four snapshots (05625e4f23b67aec47d02e33...)
+TDX RTMR3: unchanged across the four snapshots (000000000000000000000000...)
+TDX TDINFO (MRTD, MRCONFIGID, MROWNER, MROWNERCONFIG, RTMRs) byte-identical: True
+TDX whole TDREPORT byte-identical: True
+sha256 of each blob:
+  f2838d9442b6823d1de76b638f74fa0105ab2a133f273060d9a17d1d760ce20c  ima.bin
+  56085fc7f733ca6d4ce14e7179c168d020806c1d8d3405a6fbd90f673e0f7695  nv-0x01c00002.der
+  aef84ab90ce61950ade9bc1e9c3532be0d0b2d8332a7ac63d62c04c426d1ce1b  nv-0x01c0000a.der
+  49bcc4b4fa2aea26ac7292f70af7615330407cffa5e710c0226e04efb1920a6f  nv-0x01c10000.der
+  48eb22834e11ae6f9d66e15f04d8e59957c7030effa6a124657260d365ddac54  nv-0x01c10002.der
+  028810c23698a83480dd17cf02ea12cab128d15a72772f46cc74d26ba081c8e6  tdreport-0-boot.bin
+  028810c23698a83480dd17cf02ea12cab128d15a72772f46cc74d26ba081c8e6  tdreport-1-policy.bin
+  028810c23698a83480dd17cf02ea12cab128d15a72772f46cc74d26ba081c8e6  tdreport-2-before-exec.bin
+  028810c23698a83480dd17cf02ea12cab128d15a72772f46cc74d26ba081c8e6  tdreport-3-after-exec.bin

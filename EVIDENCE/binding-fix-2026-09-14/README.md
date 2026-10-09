@@ -25,7 +25,7 @@ signs it with a fresh 2048-bit software RSA key and writes an accept disclosure 
 
 | bundle | verifier | result |
 |---|---|---|
-| July GPU undeclared-exec, forged (`forged-undeclared-exec/`) | pre-fix verifier | **14/14, accept** (`forged-vs-old-verifier.txt`) |
+| July GPU undeclared-exec, forged (`forged-undeclared-exec/`) | pre-fix verifier (`gpu/prior-verifiers/before-binding-fix/`) | **14/14, accept** (`forged-vs-old-verifier.txt`) |
 | same forged bundle | fixed verifier | fails: no platform token ties the key to hardware, the quote does not cover the boot registers, the declared weights never appear in the log (`forged-vs-new-verifier.txt`) |
 | genuine July GPU accept bundle | fixed verifier | fails the same three bindings: a different key signed the quote (`july-accept-vs-new-verifier.txt`) |
 | TDX dev box undeclared-exec, forged, with a **genuine** MAA token requested over the forged disclosure's hash (`forged-tdx-with-genuine-token/`) | fixed verifier | **17/18: only the key-binding check stops it** (`forged-tdx-vs-new-verifier.txt`) |
@@ -75,7 +75,9 @@ The five-probe adversarial pass (`h100-run2/adversarial-newpolicy.json`) was rer
 both cases were quoted: execution of a binary that exists only in memory (memfd) caught, an edit to the
 approved program after approval caught, undeclared code run as another user caught, code written into
 anonymous memory and jumped to not caught. The fifth probe, trimming the log, errored because the probe script
-assumes a PCR-10-only quote; the forgery above demonstrates the same property against the fixed verifier.
+assumes a PCR-10-only quote. No retained artifact exercises replay failure against a PCR 0 to 10 quote: the
+forgeries above re-sign the quote over the edited log instead. The July pass on a non-confidential box, with
+PCR-10-only quotes, did catch log trimming (`../../gpu/devout2/adversarial.json`).
 
 Environment (`h100-env.txt`): H100 NVL, driver 595.71.05, VBIOS 96.00.88.00.11, CC on, DevTools off, torch
 2.13.0+cu130, `nv-attestation-sdk` 2.7.3 (NRAS v4 endpoint), Ubuntu 22.04.5, kernel 6.8.0-1064-azure-fde. The
@@ -86,7 +88,7 @@ vTPM key at `0x81000003` reports `fixedtpm|fixedparent|sensitivedataorigin|userw
 ```bash
 ./tier1_sequence.sh eastus2 300                                   # on the box; CCV_GPU=1 CCV_VENV=~/venv on the H100
 CCV_CASES="undeclared-gpu --undeclared-gpu|accept" ./tier1_sequence.sh eastus2 300   # the clean pair, after a reboot
-CCV_GPU=1 bash verify_all.sh <ip> <evidence-dir> sevsnpvm         # off the box, while the tokens are fresh
+CCV_APPROVED=<regulator's copy> bash verify_all.sh <ip> <evidence-dir> sevsnpvm   # off the box, while the tokens are fresh
 python forge_quote_demo.py --bundle <reject-bundle> --approved <approved-dir> --out <dir>
 ```
 

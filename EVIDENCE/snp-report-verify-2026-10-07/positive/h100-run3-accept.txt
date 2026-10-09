@@ -1,0 +1,21 @@
+[PASS] HCL header is an SEV-SNP hardware report  (magic b'HCLA', report type 2)
+[PASS] SNP report version 2 or later, signed with ECDSA P-384  (version 5, algorithm 1)
+[PASS] ARK is AMD's pinned Genoa root key  (ARK-Genoa, spki sha256 429a69c9422aa258...)
+[PASS] ARK is self-signed
+[PASS] ASK is signed by the ARK
+[PASS] VCEK is signed by the ASK
+[PASS] VCEK names the expected product  (Genoa)
+[PASS] VCEK is for this chip (hwID equals the report's CHIP_ID)  (ffff67d7bfbee42c...)
+[PASS] VCEK is for the report's REPORTED_TCB  (vcek {'bootloader': 10, 'tee': 0, 'snp': 27, 'microcode': 88} report {'bootloader': 10, 'tee': 0, 'snp': 27, 'microcode': 88})
+[PASS] report was signed with the VCEK (SIGNING_KEY = 0)  (flags 0x0)
+[PASS] SNP report signature verifies under the VCEK
+[PASS] guest policy: debugging disallowed  (policy 0x3001f)
+[PASS] guest policy: migration agent disallowed  (policy 0x3001f)
+[PASS] REPORT_DATA commits to the HCL runtime claims (sha256, then zeros)  (349270799fa41322...)
+[PASS] HCLAkPub in the hardware-signed claims is the key that signed the quote
+[PASS] MAA's token describes this same report (measurement, report data, chip)
+
+launch measurement (recorded, not matched to a published reference unless given): aa7c9da55c1386e5b1653b125978beda7b3f95a85aeb0f9ddbbdb783ce056a28c9d021da239c34a58c3a657654270eef
+VMPL 0, guest SVN 65549, reported TCB {'bootloader': 10, 'tee': 0, 'snp': 27, 'microcode': 88}, VCEK issued 2026-10-06
+
+16/16 checks passed

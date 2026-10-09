@@ -1,0 +1,14 @@
+uname: 6.8.0-1064-azure-fde
+cmdline: snapd_recovery_mode=cloudimg-rootfs console=tty1 console=ttyS0 earlyprintk=ttyS0
+secure boot: SecureBoot enabled
+lockdown: none [integrity] confidentiality
+# CONFIG_IMA_WRITE_POLICY is not set
+# CONFIG_IMA_READ_POLICY is not set
+CONFIG_IMA_APPRAISE=y
+CONFIG_IMA_ARCH_POLICY=y
+log entries before the policy write: 28
+policy load form: path; forged for uid: 1000
+log entries after the policy write: 31
+entries naming a policy file: 0
+second write: tee: /sys/kernel/security/ima/policy: Permission denied
+policy file after the first load: ls: cannot access '/sys/kernel/security/ima/policy': No such file or directory

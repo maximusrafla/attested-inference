@@ -4,7 +4,11 @@
 > Its duty axis was quantised, its device-share denominators were incommensurable, its detection rule
 > compared a mean against the spread of individuals, and every point was n=1. The results here are
 > retained as the record, including the deliberately-kept confounded run. For any number, use the v2
-> directory; its README says which of these numbers the rerun superseded.
+> directory; its README says which of these numbers the rerun superseded. Two exceptions, both used by the
+> report: the adaptive arm of `A34-bound.json` ran no hidden work (zero hidden iterations in every pair), so its
+> 12 pairs are same-input clean pairs and supply 12 of the 20 behind the 0.041% same-input spread; and
+> `B1x-sep-adaptive-CONFOUNDED-settle-asymmetry.json` is the source of the 7.1% to 7.7% that a 0.15 s settle
+> applied to one side produced. Both are recomputed by `../../gpu/occupancy_stats.py`.
 
 Retained results from one session on 2026-09-03, on one NVIDIA H100 NVL inside an AMD SEV-SNP confidential
 virtual machine. **1.63 GPU-hours, $11 to $14.** Same driver 595.71.05, VBIOS 96.00.9F.00.04 and PyTorch

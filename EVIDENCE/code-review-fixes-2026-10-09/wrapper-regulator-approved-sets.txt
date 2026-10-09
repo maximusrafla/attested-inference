@@ -1,0 +1,12 @@
+verify_all.sh end to end with a stand-in scp. The operator's approved/ approves the four undeclared digests of run 3's undeclared-exec case; CCV_APPROVED is run 3's own approved/. The archived tokens are expired, and the wrapper does not pass --allow-expired-tokens, so the token checks fail here; the subject is which approved sets the verdict is judged against, and the freshness warning.
+
+exit 0
+--- wrapper output, first lines per case
+!! the operator's baseline.json differs from the regulator's; verifying against the regulator's
+== accept: NO FRESHNESS. The challenge comes from the operator's bundle, so an old quote replays unchanged.
+== accept (expect accept): 13/15 checks passed
+== undeclared-exec: NO FRESHNESS. The challenge comes from the operator's bundle, so an old quote replays unchanged.
+== undeclared-exec (expect reject): 13/15 checks passed
+--- own verdict per case
+accept: [PASS] verifier's own verdict is accept  (accept, reasons [])
+undeclared-exec: [PASS] verifier's own verdict is reject  (reject, reasons ['undeclared_measurement'])

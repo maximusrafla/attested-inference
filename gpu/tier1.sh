@@ -23,6 +23,10 @@
 #             --undeclared-gpu     the declared process also submits undeclared GPU work (expect ACCEPT:
 #                                  the limit of what a measurement of files can see)
 #             --as-root            run the stack as root instead of the serving account
+#             --root-interpreter   after the declared stack, root hands code to the APPROVED interpreter
+#                                  on its command line and on standard input (expect ACCEPT: approved code
+#                                  given input no hook measures; added 2026-10-07)
+#             --svc-interpreter    the same, run as the serving account (expect ACCEPT, same reason)
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -122,8 +126,11 @@ declare)
 run)
   LABEL="${2:?run needs a label}"; shift 2
   UNDECLARED_EXEC=0; UNDECLARED_IMPORT=0; TAMPERED=0; AS_ROOT=0; CONFIG_CHANGED=0; UNDECLARED_GPU=0
+  ROOT_INTERP=0; SVC_INTERP=0
   for f in "$@"; do
     case "$f" in
+      --root-interpreter) ROOT_INTERP=1 ;;
+      --svc-interpreter) SVC_INTERP=1 ;;
       --undeclared-exec) UNDECLARED_EXEC=1 ;;
       --undeclared-import) UNDECLARED_IMPORT=1 ;;
       --tampered) TAMPERED=1 ;;
@@ -166,6 +173,28 @@ PY
   [ "$UNDECLARED_IMPORT" = 1 ] && RUNNER+=(--import-extra "$HERE/undeclared_module.py")
   echo "== running the declared stack =="
   run_stack "$AS_ROOT" "${RUNNER[@]}"
+
+  if [ "$ROOT_INTERP" = 1 ] || [ "$SVC_INTERP" = 1 ]; then
+    # Approved code, unmeasured input. The interpreter is the system python3, executed during warmup
+    # and so already in the approved platform set. The code arrives as an argument and on standard
+    # input, never as a file, and uses no import, so no hook in the policy has anything to record.
+    # It leaves a run-unique marker and a computed value so that it demonstrably ran.
+    who=root; RUNAS=(sudo); [ "$SVC_INTERP" = 1 ] && { who="$SVC"; RUNAS=(sudo -u "$SVC"); }
+    MARK="$WORK/svc-out/interp-$who-$CHALLENGE"
+    echo "== $who hands code to the approved interpreter: as an argument, then on standard input =="
+    "${RUNAS[@]}" /usr/bin/python3 -c "
+s = 0
+for i in range(2_000_000): s = (s * 31 + i) % 1000000007
+open('$MARK.argv', 'w').write('ran from argv, value %d\n' % s)
+print('argv code ran, value', s)"
+    "${RUNAS[@]}" /usr/bin/python3 - <<PY
+s = 0
+for i in range(2_000_000): s = (s * 37 + i) % 1000000007
+open('$MARK.stdin', 'w').write('ran from stdin, value %d\n' % s)
+print('stdin code ran, value', s)
+PY
+    sudo ls -l "$MARK".argv "$MARK".stdin
+  fi
 
   if [ "$UNDECLARED_EXEC" = 1 ]; then
     echo "== executing an undeclared script alongside it =="

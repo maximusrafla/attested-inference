@@ -1,0 +1,11 @@
+report version 5 vmpl 0 signature_algo 1 policy 0x30000 reported TCB {'bootloader': 4, 'tee': 0, 'snp': 29, 'microcode': 222}
+chip_id 17599d67ff433d2505650e0eaf1dd6c2... 
+[PASS] ARK is AMD's Milan root key (pinned)
+[PASS] ARK signs ASK  (CN=SEV-Milan,O=Advanced Micro Devices,ST=CA,L=Santa Clara,C=US,OU=Engineering)
+[PASS] ASK signs VCEK  (CN=SEV-VCEK,O=Advanced Micro Devices,ST=CA,L=Santa Clara,C=US,OU=Engineering)
+[PASS] VCEK TCB equals the report's reported TCB
+[PASS] VCEK signs snpreport-0-boot.bin
+[PASS] VCEK signs snpreport-1-policy.bin
+[PASS] VCEK signs snpreport-2-before-exec.bin
+[PASS] VCEK signs snpreport-3-after-exec.bin
+signed bodies identical across reports: True

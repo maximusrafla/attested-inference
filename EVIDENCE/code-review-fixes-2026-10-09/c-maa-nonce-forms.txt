@@ -1,0 +1,12 @@
+Loose check (c). The MAA nonce check on run 3's genuine token, with the decoded claims altered to carry the same digest in other fields and encodings. The ceremony only ever produces the first form.
+
+--- before: as captured (double base64 in client-payload.nonce): PASS
+--- before: single base64 in client-payload.nonce: PASS
+--- before: raw hex in client-payload.nonce: PASS
+--- before: triple base64 in client-payload.nonce: PASS
+--- before: raw hex in x-ms-runtime.user-data, client-payload removed: PASS
+--- after: as captured (double base64 in client-payload.nonce): PASS
+--- after: single base64 in client-payload.nonce: FAIL
+--- after: raw hex in client-payload.nonce: FAIL
+--- after: triple base64 in client-payload.nonce: FAIL
+--- after: raw hex in x-ms-runtime.user-data, client-payload removed: FAIL

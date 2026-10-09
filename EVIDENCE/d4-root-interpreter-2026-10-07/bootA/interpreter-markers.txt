@@ -1,0 +1,14 @@
+total 36
+-rw-rw-r-- 1 ccvsvc ccvsvc 386 Oct  7 09:32 accept.out
+-rw-rw-r-- 1 ccvsvc ccvsvc  31 Oct  7 09:32 interp-ccvsvc-dacc966c57022ca7211d047c045b459339cdb31fb3c45d0914d2b00d352bc469.argv
+-rw-rw-r-- 1 ccvsvc ccvsvc  32 Oct  7 09:32 interp-ccvsvc-dacc966c57022ca7211d047c045b459339cdb31fb3c45d0914d2b00d352bc469.stdin
+-rw-r--r-- 1 root   root    31 Oct  7 09:32 interp-root-1ada09182480ce2d5bd0e5076b5da14a8188a2b443694559b7f0d6e0f4064a9b.argv
+-rw-r--r-- 1 root   root    32 Oct  7 09:32 interp-root-1ada09182480ce2d5bd0e5076b5da14a8188a2b443694559b7f0d6e0f4064a9b.stdin
+-rw-rw-r-- 1 ccvsvc ccvsvc 388 Oct  7 09:32 ref.out
+-rw-rw-r-- 1 ccvsvc ccvsvc 386 Oct  7 09:32 root-interpreter.out
+-rw-rw-r-- 1 ccvsvc ccvsvc 386 Oct  7 09:32 svc-interpreter.out
+-rw-rw-r-- 1 ccvsvc ccvsvc 386 Oct  7 09:32 undeclared-exec.out
+ran from argv, value 648041578
+ran from stdin, value 135938847
+ran from argv, value 648041578
+ran from stdin, value 135938847

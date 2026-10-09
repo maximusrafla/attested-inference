@@ -1,0 +1,2 @@
+[FAIL] SNP report signature verifies under the VCEK  (signature does not verify)
+14/15 checks passed

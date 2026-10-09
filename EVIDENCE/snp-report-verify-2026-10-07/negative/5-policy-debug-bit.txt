@@ -1,0 +1,3 @@
+[FAIL] SNP report signature verifies under the VCEK  (signature does not verify)
+[FAIL] guest policy: debugging disallowed  (policy 0xb001f)
+13/15 checks passed

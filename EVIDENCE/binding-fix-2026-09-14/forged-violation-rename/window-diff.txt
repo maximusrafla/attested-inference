@@ -1,0 +1,10 @@
+genuine log: 2102 entries, sha256 d24c85cb71aec82f675b7faee5a08784d3dd9d1afa97c4a3dd15962509d53940
+forged log:  2102 entries, sha256 33483922dbd7ae8333e26f83c9c665149b85ab29695f310233dffdb5b9a6221c
+entries that differ: [1112]
+  genuine  entry 1112: violation=True digest=sha256::0000000000000000000000000000000000000000000000000000000000000000 path=/var/lib/waagent/logcollector/results.txt digest in approved baseline=True
+  forged   entry 1112: violation=True digest=sha256::0000000000000000000000000000000000000000000000000000000000000000 path=/root/undeclared_miner.py digest in approved baseline=True
+violation entries in the forged window:
+  292: /var/lib/snapd/snaps/lxd_40575.snap.xdelta3-40338-to-40575.partial
+  1091: /var/log/auth.log
+  1105: /var/log/syslog
+  1112: /root/undeclared_miner.py

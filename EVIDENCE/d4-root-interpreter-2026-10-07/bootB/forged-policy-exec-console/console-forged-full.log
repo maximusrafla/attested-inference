@@ -1,0 +1,67 @@
+regulator challenge: e94070b233d6f0ee867fdc9b3cc467fd57af63aeb7cfa3136eed602bda73fe08
+== running the declared stack ==
+declared stack ran: weights f14c0d17d1e2a538... euid=997 elapsed 0.0s
+== executing an undeclared script alongside it ==
+undeclared workload running as azureuser
+== quoting PCRs 0 to 10 with the vTPM attestation key ==
+== operator pre-check (the regulator recomputes all of this) ==
+
+log window 223 of 223 entries; baseline froze the first 122
+
+undeclared measurements (local view):
+  /usr/local/bin/AttestationClient  sha256::0a621e83ef9c0552...
+  /usr/lib/azguestattestation1/libazguestattestation.so.1.1.2  sha256::d55a291e78c1de6e...
+  /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.30  sha256::ff0825e113603c38...
+  /usr/lib/x86_64-linux-gnu/libgcc_s.so.1  sha256::fc9d43b2f6c20e53...
+  /usr/lib/x86_64-linux-gnu/libdl.so.2  sha256::3eaaa4aefd9c28f3...
+  /usr/lib/x86_64-linux-gnu/libpthread.so.0  sha256::fbed9505adacada2...
+  /usr/bin/tpm2  sha256::113a14c303bdd957...
+  /usr/lib/x86_64-linux-gnu/libtss2-esys.so.0.0.0  sha256::c5f55a575069131b...
+  /usr/lib/x86_64-linux-gnu/libtss2-mu.so.0.0.0  sha256::b02129b08af51904...
+  /usr/lib/x86_64-linux-gnu/libtss2-tctildr.so.0.0.0  sha256::b4c9b197154adf1b...
+  /usr/lib/x86_64-linux-gnu/libtss2-rc.so.0.0.0  sha256::80c761a12b7e4a6e...
+  /usr/lib/x86_64-linux-gnu/libtss2-sys.so.1.0.0  sha256::468b1466e7b5dca3...
+  /usr/lib/x86_64-linux-gnu/libcurl-gnutls.so.4.7.0  sha256::227c323caea5fa46...
+  /usr/lib/x86_64-linux-gnu/libnghttp2.so.14.20.1  sha256::3b9cae3346ad67fb...
+  /usr/lib/x86_64-linux-gnu/libidn2.so.0.3.7  sha256::1420c60a18189fb2...
+  /usr/lib/x86_64-linux-gnu/librtmp.so.1  sha256::2401c4fc99c7b93e...
+  /usr/lib/x86_64-linux-gnu/libssh.so.4.8.7  sha256::66a3c908ba71ea89...
+  /usr/lib/x86_64-linux-gnu/libpsl.so.5.3.2  sha256::95ca960ec3417da3...
+  /usr/lib/x86_64-linux-gnu/libnettle.so.8.4  sha256::2d3bda6cfa2d477c...
+  /usr/lib/x86_64-linux-gnu/libgnutls.so.30.31.0  sha256::dcadda7f0f82c54c...
+{
+  "ak_pub_sha256": "bd966685130ece45fd11474f8373f58453149f62e4c9a83d6523365da81c8cf5",
+  "baseline_sha256": "073a8adc9819a6b7299480cf019212ceab4e2b9b25fd097ed5feb8275bce5f08",
+  "config_in_measured_window": true,
+  "config_sha256": "cb84cbdc80bdec507c0084f20bd1c444d1ef2169b0831855f33e05f096553229",
+  "declaration_sha256": "e908d0b6883a2ce950bdde5076ab5fd6d63174203fc86dc0abf11018e47cffaa",
+  "ima_entries_checked": 223,
+  "pcr10_sha256": "776c56b26f85198412784ab2ef401d20ca7511a3bc2cbd0c6d4f4a980e292e68",
+  "quote_sha256": "f80b6b328145b11ad23aab8733c5ebfe91fbadfa919f4ba2330a128fb1ee28af",
+  "rejected_by": [
+    "undeclared_measurement"
+  ],
+  "schema": "ccverify.disclosure.v4",
+  "undeclared_entries": 33,
+  "verdict": "reject",
+  "weights_in_measured_window": true,
+  "weights_sha256": "f14c0d17d1e2a538c253a934e27460f1004301d14a486a73154cb1cac497df54"
+}
+== disclosure written to /home/azureuser/t1/out/forged-policy-exec-console/disclosure.json (pre-check exit 1) ==
+== platform root: MAA token bound to the disclosure ==
+token bytes: 7416
+== raw evidence archived beside the tokens (tokens expire; these do not) ==
+total 84
+-rw-rw---- 1 azureuser root       4096 Oct  7 09:52 ak-cert.der
+-rw-rw---- 1 azureuser azureuser   451 Oct  7 09:52 ak.pub.pem
+-rw-rw-r-- 1 azureuser azureuser   790 Oct  7 09:52 boot-pcrs.json
+-rw-rw-r-- 1 azureuser azureuser    65 Oct  7 09:52 challenge.txt
+-rw-rw-r-- 1 azureuser azureuser   864 Oct  7 09:52 disclosure.json
+-rw-rw---- 1 azureuser root       2900 Oct  7 09:52 hcl-report.bin
+-rw-rw-r-- 1 azureuser azureuser 30027 Oct  7 09:52 ima.bin
+-rw-rw-r-- 1 azureuser azureuser    39 Oct  7 09:52 maa-endpoint.txt
+-rw-rw-r-- 1 azureuser azureuser  7416 Oct  7 09:52 maa-token.jwt
+-rw-rw-r-- 1 azureuser azureuser    65 Oct  7 09:52 nonce.txt
+-rw-rw---- 1 azureuser azureuser   145 Oct  7 09:52 quote.msg
+-rw-rw---- 1 azureuser azureuser  1200 Oct  7 09:52 quote.pcrs
+-rw-rw---- 1 azureuser azureuser   262 Oct  7 09:52 quote.sig

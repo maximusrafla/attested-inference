@@ -66,6 +66,11 @@ def selected_pcrs(selections, alg=ALG_SHA256):
     return sorted(out)
 
 
+def banks_selected(selections):
+    """Hash algorithms in which the quote selected at least one PCR."""
+    return [a for a, bitmap in selections if any(bitmap)]
+
+
 def composite_digest(values_in_order):
     """pcrDigest for a sha256 selection: sha256 over the selected values, concatenated in order."""
     import hashlib

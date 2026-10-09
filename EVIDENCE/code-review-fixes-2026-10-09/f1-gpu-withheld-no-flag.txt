@@ -1,0 +1,12 @@
+F1. Run 3 accept bundle, NVIDIA token and CC-mode capture withheld, no flag.
+
+--- before (exit 0)
+[PASS] verifier's own verdict is accept  (accept, reasons [])
+[PASS] disclosure agrees with the verifier's own verdict, reasons and counts  (disclosure accept [] 1315/0; verifier 1315/0)
+18/18 checks passed
+--- after (exit 1)
+[PASS] verifier's own verdict is accept  (accept, reasons [])
+[PASS] disclosure agrees with the verifier's own verdict, reasons and counts  (disclosure accept [] 1315/0; verifier 1315/0)
+[FAIL] bundle contains an NVIDIA-issued GPU attestation  (no NVIDIA token supplied (pass --cpu-only if the machine has no GPU))
+[FAIL] GPU CC mode ON and DevTools OFF (on-box capture, not signed evidence)  (no capture supplied)
+18/20 checks passed

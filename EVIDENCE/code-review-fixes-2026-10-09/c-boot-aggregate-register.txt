@@ -1,0 +1,4 @@
+Loose check (c). boot_aggregate_matches on run 3's log as captured, and with its first entry, the boot_aggregate, retagged PCR 11. Called directly: in a full run the retagged entry also breaks the replay and is rejected as unquoted_entry, so this was not exploitable.
+
+--- before: genuine first entry True; same entry tagged PCR 11 True
+--- after: genuine first entry True; same entry tagged PCR 11 False

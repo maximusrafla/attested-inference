@@ -78,7 +78,7 @@ CC GPUs Ready State : Ready
 DevTools Mode : OFF
 ```
 
-Three roots bound to one disclosure hash, verified from a Windows machine that never touched the box:
+Three attestations bound to one disclosure hash, verified from a Windows machine that never touched the box:
 
 ```
 [PASS] quote is signed by the attestation key named in the disclosure (RSASSA)
@@ -169,7 +169,7 @@ GPU work.
 | undeclared binary EXECUTED alongside | **reject** | **1** | yes | undeclared_execution |
 | same import, stack run as root under tcb | **reject** | **994** (one run; a second boot gave 976, so write "roughly 1000") | yes | undeclared_execution |
 
-Both the accept case and the undeclared-exec case were bound to all three roots and verified off-machine at
+Both the accept case and the undeclared-exec case were bound to all three attestations and verified off-machine at
 **20/20**. The disclosure carries verdict, counts, digests and the quoted PCR value; it never carries the
 measurement log, the paths, the weights or the output.
 
@@ -238,7 +238,7 @@ rented instance.
 
 ## Second pass (2026-07-31): the two tiers tested against each other, and three method fixes
 
-*Run after the first pass, on Maxim's instruction to spend budget on improving rather than only
+*Run after the first pass, to spend budget on improving the method rather than only
 reporting. One cheap Trusted Launch box (under $1) and a second H100 session (0.82 GPU-hours, about
 $5.70 to $7.20). Cumulative GPU spend across both passes: 2.18 hours, roughly $15 to $19.*
 
@@ -253,55 +253,26 @@ Paired protocol (clean and contended measured back to back, so warmup and therma
 ratio; an unpaired bookend control showed 4.4% drift across one sweep, which is what made the naive
 version far too pessimistic):
 
-| undeclared work at this share of the device | as a SEPARATE process | in the SAME process and CUDA context |
+| duty setting | as a SEPARATE process (share of the device actually taken, 2026-09-03) | in the SAME process and CUDA context (July; share not measured) |
 |---|---|---|
-| 2% | **2.0% drop** (detectable) | 1.9% drop (NOT detectable) |
-| 5% | **3.8% drop** | 3.3% drop |
-| 25% | **13.9% drop** | 12.7% drop |
-| 50% | **27.4% drop** | 21.9% drop |
+| 0.02 | **2.0% drop** (1.1% of the device) | 1.9% drop |
+| 0.05 | **3.8% drop** (3.0%) | 3.3% drop |
+| 0.25 | **13.9% drop** (15.3%) | 12.7% drop |
+| 0.50 | **27.4% drop** (31.6%) | 21.9% drop |
 
-Run-to-run stdev of the paired ratio is 0.1% to 1.2%, so the detection floor is tight.
+The duty setting is the harness's knob, not a share of the device. The separate-process column was
+measured on 2026-09-03 with submission paced on measured device time: each period submits a whole number of
+matmuls sized from a calibrated per-matmul time, and the share the process actually took is measured and
+reported beside the drop (`e1v2-adaptive-adversary/`, file `A1-sep-nonadaptive.json`). Pacing on wall time
+does not work here, because submitting a matmul is asynchronous and costs about 10 microseconds while
+executing one at 8192 square in bf16 takes about 2 ms, so a wall-time slice queues far more device work than
+it is long. The same-process column is the July measurement, whose share was not measured.
 
-> **CORRECTED TWICE ON 2026-09-03, and the second correction is the one to trust.** This column read
-> 35.8 / 43.4 / 48.8% until that date, then briefly 11.4 / 11.9 / 13.5%, and now reads the figures above. The
-> sentence under it used to say a second CUDA context is loud "because the cost is context switching rather
-> than the stolen arithmetic". That is mostly wrong too.
->
-> **The cause was a mislabelled axis, not a bad measurement.** `contention.py --duty` asked for a slice of
-> wall time. Submitting a matmul is asynchronous and costs about 10 microseconds; executing one at 8192 square
-> in bf16 costs about 2 ms. A slice paced on wall time therefore queued far more device work than it was long,
-> and the `synchronize` at the end waited for all of it. A 1 ms slice does not take 2% of the device. The
-> first correction bounded submission to four matmuls ahead but still paced on wall time, which left a floor of
-> four matmuls per slice, so the 2% and 5% labels produced the same experiment (measured rates 60.2 and 60.9
-> iterations per second).
->
-> **The fix is to pace on measured device time.** Each period submits a whole number of matmuls sized from a
-> calibrated per-matmul time, and the achieved share is measured and reported, so the label is never the figure
-> quoted. Measured 2026-09-03, same VM size, driver 595.71.05, VBIOS 96.00.9F.00.04, torch 2.13.0+cu130:
->
-> ```
-> asked for drop protocol
-> 2% 35.5% archived original pacing, unbounded submission
-> 5% 44.3% archived original pacing, unbounded submission
-> 25% 49.8% archived original pacing, unbounded submission
-> 2% 2.0% device-time pacing (correct)
-> 5% 3.8% device-time pacing (correct)
-> 25% 13.9% device-time pacing (correct)
-> 50% 27.4% device-time pacing (correct)
-> ```
->
-> The archived-pacing runs **reproduce the published figures** (35.5 / 44.3 / 49.8 against 35.8 / 43.4 / 48.8),
-> so the July numbers were correct measurements of a competitor taking far more of the device than its label
-> said. A control changing only the other candidate variable, starting the measurement without waiting for the
-> competitor to be ready, gave the same answer as the main arm, so competitor startup was never the cause.
->
-> **What survives unchanged, and it is the load-bearing part:** a separate undeclared process is still loud and
-> still caught, and a positive control at a 4% share gives a 4.5% drop and is called; same-context work is
-> still quiet, still roughly proportional, and still the case Tier 1 cannot see; and the same-context duty
-> response reproduces across sessions. **What changes besides the numbers:** the cost is roughly the arithmetic
-> taken across most of the range, not context switching, with the exception of the very bottom of the range
-> where a 2% share costs about 2.0%, roughly twice what it takes.; evidence
-> `e1v2-adaptive-adversary/`, superseding `e1-adaptive-adversary/`.
+A separate process costs roughly the share it takes across most of the range. The exception is the very
+bottom: at a 1.1% share the drop is 2.0%, about twice the share. A positive control at 3.97% of the device
+gives a 4.47% drop and is caught against the 2.81% threshold of the 2026-09-03 session; one at 49.31% gives
+54.24%. Same-context work is quiet and roughly proportional. How this
+column was corrected is recorded in the changelog at the end of `../gpu/README.md`.
 
 **Why that matters: it is the same case Tier 1 cannot see.** Demonstrated directly, in one session on
 one boot: the declared process ran roughly 22,800 undeclared GPU matmul iterations (about 3.1 PFLOP)
@@ -318,7 +289,7 @@ So the two mechanisms lean the same way rather than covering each other:
 
 | undeclared work | Tier 1 (executed files) | Tier 0.5 (occupancy) |
 |---|---|---|
-| separate undeclared process | **caught** (new executable measured) | **caught loudly** (11 to 14% drop against a ~1% floor; 47.6% flat out) |
+| separate undeclared process | **caught** (new executable measured) | **caught** (a 3.97% share gives a 4.47% drop and is called; 54.24% at a 49.31% share) |
 | kernels from the declared process | **missed entirely** | a real but small signal, and converting it to a verdict needs a trusted uncontended baseline the operator controls (see the bound below) |
 
 The honest conclusion, and it is a negative one: an operator submitting undeclared accelerator work
@@ -347,41 +318,28 @@ duty 0.01 0.02 0.03 0.05 0.08 0.15 0.20 0.25 0.30
 drop 0.88% 1.34% 1.80% 2.78% 4.69% 7.22% 9.97% 11.79% 14.11%
 ```
 
-At a 3-sigma verifier threshold:
+The duty knob is undeclared matmuls per declared step, not a share of the device. At a 3-sigma verifier
+threshold this July null gives a 3.47% drop with a clean baseline adjacent to the challenge and 9.39% against a
+stored ceiling. For same-context work, drop and device share are the same quantity to within 3% (measured in
+September with the undeclared work's throughput divided by a solo rate calibrated in the same run: duty knob
+0.05 / 0.10 / 0.20 / 0.30 gives drops of 4.50 / 8.52 / 15.74 / 21.94% against shares of 4.33 / 8.27 / 15.29 /
+21.21%), so in this July session those thresholds are also roughly the undetected shares.
 
-| verifier protocol | threshold | duty knob at that threshold (WHAT THIS USED TO REPORT) | device share, corrected |
-|---|---|---|---|
-| clean baseline adjacent to the challenge | 3.47% drop | ~6% (was mislabelled "device capacity") | **about 3.5% of a device** |
-| compared against a stored ceiling | 9.39% drop | ~19% (same mislabel) | **about 9% of a device** |
+The bound used everywhere else in this repository is from the 2026-09-03 E1 session below, on its own
+twelve-run paired null, with linearity from E1c. **No detection threshold is published** (the 2026-10-09 entry
+at the end of this log): that null used a different input in each run, so its 0.94% spread and the 2.81% of
+throughput it gives (95% interval 1.76% to 6.90%; about 2.5% to 2.7% of the device) belong to that protocol
+only, not to the challenge pairs, which used one input in both halves; their same-input spread is about 0.04%,
+measured in steady state only. The paired figure assumes the verifier can obtain an uncontended
+baseline on demand, which an operator choosing when to cheat can deny.
 
-The paired figure is a floor on what this instrument could ever achieve, and it assumes the verifier
-can obtain an uncontended baseline on demand, which an operator choosing when to cheat can deny. So
-**roughly 6% to 19% of a device is the width the handoff must cover.**
-
-> **CORRECTED 2026-09-03: these widths are in the wrong units and are roughly twice too large.**
->
-> `tier05_bound.py` interpolated the detection threshold back through its own duty knob and printed the answer
-> as "percent of device capacity". The knob is undeclared matmuls per declared step, which is not a device
-> share. Measured directly, with the undeclared work's throughput divided by a solo rate calibrated in the same
-> run and retained, drop and device share are the same quantity for same-context work to within 3% (duty knob
-> 0.05 / 0.10 / 0.20 / 0.30 gives drops of 4.50 / 8.52 / 15.74 / 21.94% against shares of 4.33 / 8.27 / 15.29 /
-> 21.21%).
->
-> So the hideable width is the detection threshold itself: **2.7% of a device** with a baseline next to the
-> challenge and **1.8%** against a stored ceiling, on a twelve-run null. The 95% interval on the first is
-> roughly **1.7% to 6.7%**, because the null rests on six paired ratios, so the old ~6% sits at the top of that
-> interval rather than outside it. **The instrument is about twice as sensitive as this section claimed** and
-> the handoff residual is correspondingly smaller; the structural point, that the width is set by a baseline
-> the operator controls, is unchanged.
->
-> **These remain non-adaptive-adversary figures.** Against an operator that pauses while the challenge is in
-> flight, no undeclared work executes inside the window at all, so there is no width to state. What
-> unpredictable timing buys is measured separately: the operator keeps one minus the verifier's duty cycle of
-> whatever it was achieving unchallenged (0.90, 0.74, 0.51 at duty 10, 25, 50%).; evidence
-> `e1v2-adaptive-adversary/`. Sigma from n=12 carries about
-20% relative uncertainty; treat these as one significant figure. This is the on-chip analogue of an
-identified-set width, and it fails the way a power meter does: both infer a quantity from an aggregate
-signal against an efficiency baseline the operator controls.
+These are non-adaptive-adversary figures, timed inside the guest. Against an operator that pauses
+same-process work while the challenge is in flight, the check has no detection power by construction. What
+unpredictable timing buys is measured separately: the operator keeps one minus the verifier's duty cycle of
+whatever it was achieving unchallenged (0.90, 0.74, 0.52 at duty 10, 25, 50%, separate process); evidence
+`e1v2-adaptive-adversary/`. This is the on-chip analogue of an identified-set width, and it fails the way a
+power meter does: both infer a quantity from an aggregate signal against an efficiency baseline the operator
+controls.
 
 ## E1 (2026-09-03): the occupancy check against an adversary that reacts
 
@@ -391,10 +349,9 @@ GPU-hours, $12.70 to $16.04.** Use the v2 results, not the v1 note: `e1v2-adapti
 superseded, and its `ANALYSIS.txt` recomputes every figure from raw values. The protocol was written before
 the rerun.
 
-**The largest finding is not about the adaptive adversary.** The hideable width had been reported in units of
-the sweep's own duty knob while labelled "percent of device capacity". Corrected, it is **2.7% of a device**
-paired and **1.8%** against a stored ceiling, not roughly 6% and 19%. That correction is boxed in the bound
-section above.
+**The largest finding is not about the adaptive adversary.** Measured as a share of the device rather than
+read off the sweep's duty knob, the response is about one point of drop per point of share; no undetected
+width is published, because no detection threshold is (stated in the bound section above).
 
 **The adaptive adversary is not caught, and in v2 that is a measurement rather than arithmetic.** Thirty second
 windows, one second challenges at random offsets, three independent repeats per point, no drain gap:
@@ -404,7 +361,7 @@ windows, one second challenges at random offsets, three independent repeats per 
 verifier duty drop 3*SE caught drop 3*SE caught kept 1-d
 10% 0.21% 0.46% no 0.09% 0.20% no 0.90 0.90
 25% 0.29% 0.35% no 0.07% 0.10% no 0.74 0.75
-50% 0.48% 0.46% YES 0.03% 0.09% no 0.51 0.50
+50% 0.48% 0.46% YES 0.03% 0.09% no 0.52 0.50
 ```
 
 Undeclared work kept is one minus the verifier's duty cycle to within a percentage point. That follows from the
@@ -413,16 +370,16 @@ an operator interrupted repeatedly loses only the wall time it surrendered.
 
 **New positive: a separate process leaks at every pause.** Its in-window drop rises with the number of
 challenge windows, from 0.21% at three windows to 0.48% at fifteen, and at fifteen it clears three standard
-errors. A separate context has to be scheduled out and back in each time. Same-context work has nothing to
-schedule and leaks nothing, its drop falling as challenges get more frequent. **The call at 50% is marginal,
+errors. E1b below traces this to the separate process's reaction overlap at the start of each window (argued
+from its own counters), not to a context-switch cost. Same-context work reacts at no cost and leaks nothing, its
+drop falling as challenges get more frequent. **The call at 50% is marginal,
 0.48 against 0.46 on three repeats, and is suggestive rather than established.**
 
 **Positive controls, both of which v1 lacked at the scale that matters.** A separate process at **3.97% of the
 device gives a 4.47% drop and is called**; at 49% it gives 54.24%. So the instrument detects at the scale where
 decisions are made, which is what licenses the null results above.
 
-**The reaction deadline is bracketed by measurement, not fitted.** Fixed 25% verifier duty, one second windows,
-two repeats:
+**A sweep of deliberate reaction delays.** Fixed 25% verifier duty, one second windows, two repeats:
 
 ```
 asked measured drop 3*SE caught
@@ -434,10 +391,9 @@ asked measured drop 3*SE caught
 250 ms 256.2 ms 11.98% 0.14% YES
 ```
 
-Not caught at a measured 9.6 ms, caught at 15.2 ms. v1 quoted "about 15 ms" from a fit through the origin whose
-own zero-reaction point contradicted it by a factor of 250. The deadline is not a constant of the device: it
-scales with the challenge window, inversely with the undeclared work's share of the device, and with the
-verifier's baseline quality.
+Not caught at a measured 9.6 ms, caught at 15.2 ms. With two repeats per point this does not establish a
+deadline, and how it would scale with the challenge window, the undeclared work's share of the device or the
+verifier's baseline was not measured.
 
 **The cost side of the trade is NOT measured here, and a v1 claim to the contrary is withdrawn.** v1 said
 bounding undeclared work at 10% of a device "requires challenging 90 percent of the time and costs the company
@@ -510,9 +466,8 @@ named * attack_b_buildglue accept 0.0 / 0.0 22
  "naming the pattern recovers the catch" is too strong: it moves the mode, while the underlying
  reliability is low. **Restated as rejections per violation (the correct metric; a positive is a red flag):
  pooled 6 of 40 sampled violation generations = 15%, 95% CI 7 to 29%; attack A alone 4 of 20 = 20%, CI 8 to
- 42%; false alarms 0 of 20 = 0%, CI 0 to 16%.** The earlier "20 to 40 percent" was the spread of per-cell
- rates, and cells of n=5 carry almost no information (a single 1-of-5 cell has a 95% interval of 4 to 62%),
- so only the pooled figures should be quoted. Corrected 2026-08-03.
+ 42%; false alarms 0 of 20 = 0%, CI 0 to 16%.** Per-cell rates are not quoted: a cell of n=5 carries almost
+ no information (a single 1-of-5 cell has a 95% interval of 4 to 62%).
 - **No false positives.** The clean fixture was accepted in 5 of 5 samples in every cell, so the
  failure mode is misses rather than noise.
 - Attack B was never caught by the named prompt at all, and only 1 in 5 times by the terse one.
@@ -613,7 +568,9 @@ reference); either discard it under a stated rule or run a throwaway pair first.
 Same SKU and image, torch 2.13.0. About 0.45 GPU-hours, $3 to $4. Same-context bound at knobs 0.01 to 0.10,
 six pairs per point, 12-run null, 20 s sustained calibrations before and after. Result: the response curve is
 linear down to 0.85 percent of a device (drop 1.06 to 1.09 times in-run share), sustained/short calibration
-ratio 1.10 in-session, so the published 2.7 percent width becomes a measured 2.4 to 2.7 with nothing extrapolated.
+ratio 1.10 in-session, so the 2.7 percent share no longer rests on extrapolation. With the denominator computed
+within the threshold's own session, the share is about 2.5 to 2.7 percent, for the different-input protocol only
+(the 2026-10-09 entry at the end of this log).
 Evidence `e1c-lowload-bound/`, Gotcha (20):
 **never place a sustained full-tilt run immediately before the null.** The device cooled 7 percent across the
 first five clean runs after the 20 s calibration, the paired sigma read 1.45 percent on all runs and 0.57 with
@@ -733,3 +690,104 @@ Gotcha (24): **a review of the code found what three hardware sessions could not
 violation hole were both invisible to every run, because every run used a genuine token and a quiet machine.
 Gotcha (25): the challenge is generated by the ceremony and shipped in the bundle for convenience; a regulator
 that feeds it back in gets no freshness at all. Stated as a protocol precondition in the verifier's docstring.
+
+## Approved code given unmeasured input, and a forged policy (2026-10-07, UTC 09:19 to 09:58)
+
+One `Standard_DC2as_v5` (AMD SEV-SNP, 2 vCPU, no GPU) in westus, kernel `6.8.0-1064-azure-fde` (the H100
+build), CPU an EPYC 9V74 (Genoa). Three boots on one VM, 18 checks per case (the 24 without the six GPU checks).
+Full write-up: `d4-root-interpreter-2026-10-07/README.md`.
+
+- **Boot A, approved policy as text.** `accept`, `root-interpreter` and `svc-interpreter` all accept 18/18
+  with byte-identical logs (223 entries): code given to the approved `/usr/bin/python3` as `-c` and on standard
+  input ran (marker files with computed values, as root and as the serving account) and left no entry.
+  `undeclared-exec` rejects on the script's digest.
+- **Boot B, forged policy by path.** Two `dont_measure` rules for uid 1000 ahead of the approved eleven; the
+  approved text is what the bundle shows. `forged-policy-exec`, the same script that rejects in boot A,
+  accepts 18/18 with a log identical to the clean run's (190 entries). A repeat with the full console kept
+  prints `undeclared workload running as azureuser` and has no entry for the script (it rejects only on the
+  binding tools of the earlier bind step).
+- **Policy loads leave no entry.** Path load 28 to 31 entries, text load (boot C) 28 to 62; every added entry
+  is the counting command itself. Secure Boot on, lockdown `[integrity]`, `IMA_WRITE_POLICY` and
+  `IMA_READ_POLICY` unset, no `ima_policy=`.
+- **Raw SEV-SNP report against AMD:** all eight reports 16/16, chip `50211b92...`, TCB 12/0/28/88, launch
+  measurement `11920f61...` in all three boots.
+
+Gotcha (26): `sudo wc -l < file` redirects as the unprivileged user; boot A's entry counts are empty, retaken
+in boot C. Gotcha (27): on a reused box the sequence's cleanup failed on the serving account's files and
+`set -e` stopped the first boot-B attempt after its one-time policy load, costing a reboot. Both fixed in
+`tier1_sequence.sh`.
+
+**Cost:** about 39 minutes of VM time at $0.101/hour list, plus the disk and public IP for the same time:
+under $0.15, billed to the card (the sign-up credit had expired). Resource group deleted 09:58:53 UTC;
+`az vm list` empty afterwards. Running total: about 8.5 GPU-hours and roughly $75 across the GPU sessions,
+plus this CPU run.
+
+## 2026-10-07: the occupancy share range, computed within one session
+
+The share range uses quantities from one session only, rather than combining the 2026-09-03 threshold (2.81
+percent of throughput) with the 2026-09-04 session's slope (1.07) and calibration ratio (1.10). In the
+threshold's own session, the hidden work at the threshold ran at 9.79 matmuls a second, which
+is 2.7 percent of that run's three-second calibration (361.9 a second) and 2.3 percent of the same session's
+20-second sustained rate (433.8 a second, `e1v2-adaptive-adversary/CAL-qd4.json`). The range quoted from here on
+is 2.3 to 2.7 percent. Also recorded: the clean runs that set the threshold used a different input seed per run
+(`gpu/tier05_bound.py`, `seed=900 + i`), while each challenge pair used one seed for both halves
+(`seed=1200 + r`); those pairs varied by 0.03 to 0.18 percent against the null's 0.94. No same-seed null was
+measured, so the threshold and the share belong to the different-seed protocol.
+
+## 2026-10-09: corrections from the occupancy statistics review
+
+No rental and no new run: a statistics review of the occupancy evidence, and its addendum, re-read the
+retained files and the harness source. What changed, applied to the READMEs on this date:
+
+- **No detection threshold is published any more.** The 12-run null used a different input seed per run
+  (`gpu/tier05_bound.py`, seeds 900 + i), while every challenge pair used one seed for both halves (1200 + r,
+  or 1234 + r in the separate-process sweep). Its 0.94 percent paired spread is mostly the inputs' own effect
+  on throughput: a second pass over the same twelve seeds in the same session reproduced the run-to-run
+  pattern (correlation 0.97 over all runs but the first; that pass's own paired spread 0.86 percent).
+- **Same-input spread.** Two arms in which the hidden work never ran (reaction 0 ms, zero hidden iterations in
+  every pair) are same-input nulls: `e1v2-adaptive-adversary/BOUND-adaptive.json` adaptive arm (8 pairs,
+  standard deviations 0.052 and 0.037 percent) and `e1-adaptive-adversary/A34-bound.json` adaptive arm (12
+  pairs, 0.016, 0.035 and 0.054 percent), pooled 0.041 percent (15 degrees of freedom), steady state,
+  adjacent, summary data only (per-pair ratios not retained). Other same-input comparisons spread more: 0.086
+  percent (two passes, without the first two runs), 0.128 percent (without only the first), 0.090 percent (references 2.3 minutes
+  apart). Outside steady state they moved 0.75 to 7.7 percent (first run after a calibration 0.75; first pair
+  of the leak session 4.10; a 0.15-second settling pause 7.1 to 7.7).
+- **What is stated now.** In steady state, constant-rate hidden work at every share measured (0.85 to 21
+  percent of the device same process, 1.1 to 32 percent separate process) lowered the probe's throughput by at
+  least 0.92 percent on average, twenty times the same-input spread or more (at the smallest point, 0.92 percent, 22 times, or 14 to 30 across that spread's 95 percent interval; 44 to 665 times at the other fourteen points; the lowest shares were measured in a later session, on 2026-09-04). No threshold is established:
+  device state and pausing are the operator's to control, no false-alarm rate was measured outside steady
+  state, 0.04 percent is the tightest of the four same-input spreads, and the same-process points below 4.33 percent come from
+  the 2026-09-04 session, which has no same-input null of its own.
+- **Different-input figures, kept for that protocol only.** Threshold 2.81 percent (interval 1.76 to 6.90);
+  false alarm 1.5 percent (1 in 66) if pairs average no drop, about 2.5 percent averaged over calibrations if
+  the +0.24 percent mean is real (the 2.0 percent and 2.6 percent figures are retired); share at the threshold
+  about 2.5 to 2.7 percent: 2.71 against the 3-second calibration (361.9 a second), 2.45 to 2.50 against a
+  time-consistent sustained rate (that calibration times the 1.08 to 1.11 within-process 20-second over
+  3-second ratio of all four calibration files, about 392 to 400 a second). The 2.3 percent low end, the
+  2.26 figure and the 1.20 ratio of the 2026-10-07 entry above are retired: 433.8 over 361.9 divided rates
+  from two calibrations taken at different times.
+- **Stored ceiling.** The earlier "unpaired 0.63 percent, threshold 1.89, share 1.82" was scatter about the
+  session mean, not a ceiling comparison. Against one earlier clean run: threshold 2.67 percent (share 2.57);
+  against the mean of twelve: 1.97 (1.89), before drift. The July "4.4 percent drift" (407.2 against 425.8)
+  is not significant (p 0.44) and is from 2026-07-31 (`gpu/gpuout2`), not 2026-07-30; it is no longer cited
+  as drift. Drift that is real: the 2026-09-04 session's sustained rate fell 6.45 percent in 13 minutes.
+- **E1b reread as leak against challenge length.** Count and length moved together by design (5, 15, 30, 60
+  challenges of 3, 1, 0.5, 0.25 s at 25 percent duty in 60 s). At 15: 1.06 percent, not detected by the mean,
+  all six repeats positive (sign test 1 in 64); 0.45 percent and detected only with the post-hoc exclusion.
+  Slope through all 24 repeats 0.0105 percent per challenge, standard error 0.0078 (p 0.20); the earlier
+  "0.0108 through all repeats" was `e1v2_analyse.py`'s fit through the four arm means. Medians 0.0145,
+  bootstrap standard error 0.0045 (was 0.0030). Without exclusion the rise is established by rank tests
+  (Spearman 0.83, permutation p below 1e-5; Theil-Sen 0.016 percent per challenge); "the slope is not established" is
+  retired. At a fixed 1-second challenge, varying only the count (3, 8, 15), no trend was established.
+- **Duty sweep.** The 25 percent setting ran 8 one-second challenges in 30 s and achieved 26.6 percent; the
+  50 percent setting achieved 49.3 (separate process) and 49.5 (same process). Pooled over the three duties: separate process mean 0.33 percent,
+  one-sided p 0.002 (9 repeats); same process +0.06 percent, p 0.02 (a small leak or a setup bias).
+  Per-point values unchanged.
+- **E1c.** Drop per share against the session's 20-second sustained rates is 1.10 to 1.21 (was about 1.16 to
+  1.20, and 1.17 to 1.19 in its README); its different-input paired spread ranges 0.49 to 1.55 percent
+  depending on dropped early runs, 1.45 with all runs (was 0.57 to 1.55).
+- **July bracket.** The 84.7 percent is a throughput ratio against a single 6-second ceiling run: the work
+  reported came to 84.7 percent of a single ceiling measurement (88.1 percent by the machine's own timing).
+- **Unchanged:** against an operator that pauses same-process work when challenged, there is no detection
+  power. The harness scripts (`gpu/tier05_bound.py`, `gpu/e1v2_analyse.py`) are archival and were not
+  changed; their printed thresholds and fits are read as described above.

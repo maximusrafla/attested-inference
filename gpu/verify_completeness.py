@@ -6,53 +6,69 @@ quoted boot register values, the exported measurement log, and the platform and 
 recomputes the verdict itself. Nothing on this side depends on the operator's pre-check having run, and
 nothing is taken from the disclosure except the claims it checks.
 
-What gets checked:
+What gets checked, numbered in the order the checks run and print:
 
-  the quote, and that it came from the attested vTPM
-  1. the quote is a TPM 2.0 quote structure answering the regulator's challenge,
+  the quote
+  1. the quote is a TPM 2.0 quote structure over exactly PCRs 0 to 10 of the sha256 bank, selecting
+     nothing in any other bank, and answering the regulator's challenge,
   2. its signature verifies under the attestation key the bundle names,
-  3. that key is the vTPM attestation key the platform token attests (MAA's HCLAkPub). Without this
+  3. the disclosure's hashes of the quote and the key match,
+
+  the platform (MAA token), and the tie between the quote key and the platform
+  4. the token's issuer is one on the verifier's own list of Microsoft-operated shared endpoints (not a
+     pattern accepted from the token, because any customer can create a *.attest.azure.net provider with
+     a custom policy),
+  5. it verifies against that endpoint's published keys under an asymmetric algorithm,
+  6. it reports a compliant confidential VM,
+  7. its nonce is sha256 of this disclosure, in the one field and the one encoding the ceremony produces,
+  8. the quote key is the vTPM attestation key the platform token attests (MAA's HCLAkPub). Without this
      check a software key signs anything, including a structure that starts with TPM_GENERATED_VALUE;
      the magic value only restricts what a TPM restricted key will sign,
-  4. the disclosure's hashes of the quote and the key match,
-
-  the platform (MAA token)
-  5. the token's issuer is one on the verifier's own list of Microsoft-operated shared endpoints (not a
-     pattern accepted from the token, because any customer can create a *.attest.azure.net provider with
-     a custom policy), it verifies against that endpoint's published keys under an asymmetric algorithm,
-     and reports a compliant confidential VM,
-  6. its nonce is sha256 of this disclosure,
-  7. secure boot is on and boot and kernel debugging are off,
-  8. the boot register values MAA attests (PCRs 0 to 7) equal the values the quote covers, and equal the
-     regulator's reference values when those are supplied. On Azure's confidential Ubuntu image the kernel
-     is a signed unified kernel image with its command line built in, so PCR 4 pins both,
+  9. secure boot is on and boot and kernel debugging are off,
+  10. the boot register values MAA attests (PCRs 0 to 7) equal the values the quote covers,
+  11. the quoted PCRs 0 to 9 equal the regulator's reference values, which must cover exactly those ten.
+      On Azure's confidential Ubuntu image the kernel is a signed unified kernel image with its command
+      line built in, so PCR 4 pins both,
 
   the measurement log
-  9. some prefix of the exported log, together with the quoted boot registers, reproduces the quote's
-     pcrDigest, so the log is the one the vTPM sealed and nothing was trimmed,
-  10. the log's first entry, IMA's boot_aggregate, equals sha256 over the quoted PCRs 0 to 9, which ties
-      the log to the boot the platform attested,
-  11. the replayed PCR 10 value is the one in the disclosure,
+  12. some prefix of the exported log, together with the quoted boot registers, reproduces the quote's
+      pcrDigest, so the log is the one the vTPM sealed and nothing was trimmed,
+  13. the log's first entry, IMA's boot_aggregate on PCR 10, equals sha256 over the quoted PCRs 0 to 9,
+      which ties the log to the boot the platform attested,
+  14. the replayed PCR 10 value is the one in the disclosure,
 
   the verdict, recomputed here
-  12. the verifier's own verdict over the window (every digest in the baseline or the declaration, the
+  15. the verifier's own verdict over the window (every digest in the baseline or the declaration, the
       declared weights and configuration present by digest, and no entry IMA failed to measure) is the
       one expected, and
-  13. it agrees with the disclosure's verdict, reasons and counts,
+  16. it agrees with the disclosure's verdict, reasons and counts,
 
-  the accelerator (NRAS token), and the content
-  14 onward. the GPU token is NVIDIA-issued, verifies, is bound to this disclosure, reports matching
-      measurements, secure boot and debug disabled; the declaration and baseline the operator used are the
-      approved ones; the disclosure carries nothing beyond the allowlist.
+  the accelerator (NRAS token)
+  17. the bundle contains an NVIDIA-issued GPU token (a token file the parser cannot read fails here),
+  18. it verifies against NVIDIA's published keys,
+  19. its nonce is sha256 of this disclosure,
+  20. NVIDIA's verifier reports the GPU measurements matched reference values,
+  21. the GPU reports secure boot on and debug disabled,
+  22. the on-box capture shows CC mode on and developer tools off (not signed evidence),
+      The GPU checks are required unless the regulator passes --cpu-only, its statement that the machine
+      has no GPU: a bundle with no NVIDIA token fails, rather than having the accelerator half of the
+      evidence skipped. When check 18 fails, 19 to 21 are not run, so the bundle shows fewer than 24,
 
-History, stated because it matters. Before 2026-09-14 this verifier had neither check 3 nor checks 8,
-10 and 12. The ceremony quoted with a key it created itself, so a bundle signed by a software key over a
+  the content
+  23. the declaration and baseline the operator used are the approved ones, and
+  24. the disclosure carries nothing beyond the allowlist.
+
+History, stated because it matters. Before 2026-09-14 this verifier had neither check 8 nor checks
+10, 11, 13 and 15. The ceremony quoted with a key it created itself, so a bundle signed by a software key over a
 log with the undeclared entry deleted passed every check (see forge_quote_demo.py). The weight and
 configuration verdicts were read from the disclosure, which the operator's own code wrote.
 
-A precondition the code cannot enforce: the challenge must be the regulator's own and unpredictable to
-the operator. The ceremony writes one into the bundle for convenience, and a regulator that feeds that
-file back in gets no freshness at all, since the operator chose it.
+There is no freshness check. Check 1 compares the quote with whatever --challenge is passed in, and
+nothing in the evidence shows when the quote was made: the platform token's issue time bounds when the
+disclosure existed from above, never from below. A quote is fresh only if the regulator generated the
+challenge unpredictably, for this receipt, and passed that value here. This build's ceremony
+generates the challenge on the machine and writes it into the bundle, so every retained bundle, verified
+with its own challenge.txt, has no freshness at all: an old accepting bundle replays unchanged.
 
 What the checks still cannot establish: which IMA policy was loaded. On this image the policy is written
 once after boot, and that write is not measured, so the verdict is exactly as wide as the policy the
@@ -62,7 +78,8 @@ Usage:
   python verify_completeness.py --disclosure disclosure.json --quote quote.msg --signature quote.sig \
       --ak-pub ak.pub.pem --challenge <hex> --pcr-values boot-pcrs.json --ima-log ima.bin \
       --declaration declaration.json --baseline baseline.json --maa-token maa-token.jwt \
-      [--nras-token nras-token.json] [--reference-pcrs reference-pcrs.json] [--platform sevsnpvm|tdxvm]
+      --reference-pcrs reference-pcrs.json (--nras-token nras-token.json --cc-mode cc-mode.txt | --cpu-only)
+      [--platform sevsnpvm|tdxvm]
       [--allow-expired-tokens] [--expect accept|reject]
 """
 
@@ -76,7 +93,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from lib_ima import parse_binary_log  # noqa: E402
 from lib_tpm import (TPM_GENERATED_VALUE, TPM_ST_ATTEST_QUOTE, ALG_RSASSA, ALG_RSAPSS,  # noqa: E402
-                     ALG_ECDSA, parse_attest, parse_signature, selected_pcrs)
+                     ALG_ECDSA, ALG_SHA256, banks_selected, parse_attest, parse_signature, selected_pcrs)
 from lib_verdict import boot_aggregate_matches, find_window, judge  # noqa: E402
 
 ALLOWED_DISCLOSURE_FIELDS = {
@@ -107,9 +124,9 @@ def b64u(s):
 def verify_quote_signature(quote_bytes, sig_blob, ak_pem):
     from cryptography.hazmat.primitives import hashes, serialization
     from cryptography.hazmat.primitives.asymmetric import ec, padding, utils
-    key = serialization.load_pem_public_key(ak_pem)
-    sig_alg, _hash_alg, sig = parse_signature(sig_blob)
     try:
+        key = serialization.load_pem_public_key(ak_pem)
+        sig_alg, _hash_alg, sig = parse_signature(sig_blob)
         if sig_alg == ALG_RSASSA:
             key.verify(sig, quote_bytes, padding.PKCS1v15(), hashes.SHA256())
         elif sig_alg == ALG_RSAPSS:
@@ -188,29 +205,39 @@ def check_maa(token_path, disclosure_bytes, ak_pem, boot_values, reference, plat
           and tee.get("x-ms-compliance-status") == "azure-compliant-cvm",
           f"{tee.get('x-ms-attestation-type')}, {tee.get('x-ms-compliance-status')}")
 
+    # One field, one encoding: the ceremony passes base64 of the hex digest to AttestationClient -n, which
+    # base64-encodes it again into x-ms-runtime.client-payload.nonce (tier1.sh). Every retained genuine
+    # token has exactly this form. Searching other fields or decoding to any depth would accept a nonce
+    # the ceremony never sends.
     expected = hashlib.sha256(disclosure_bytes).hexdigest()
-    seen = set()
-    for src in ((claims.get("x-ms-runtime") or {}).get("client-payload") or {}, claims.get("x-ms-runtime") or {}):
-        for key in ("nonce", "user-data"):
-            cur = src.get(key) if isinstance(src, dict) else None
-            for _ in range(4):
-                if not isinstance(cur, str):
-                    break
-                seen.add(cur.lower())
-                try:
-                    cur = base64.b64decode(cur + "=" * (-len(cur) % 4)).decode()
-                except Exception:
-                    break
-    check("MAA nonce equals sha256 of this disclosure", expected in seen, f"expected {expected[:16]}...")
+    payload = (claims.get("x-ms-runtime") or {}).get("client-payload") or {}
+    nonce = payload.get("nonce") if isinstance(payload, dict) else None
+    check("MAA nonce equals sha256 of this disclosure",
+          nonce == base64.b64encode(base64.b64encode(expected.encode())).decode(),
+          f"expected {expected[:16]}...")
 
+    from cryptography.hazmat.primitives.asymmetric import rsa
     runtime_keys = (tee.get("x-ms-runtime") or {}).get("keys") or []
     hcl = next((k for k in runtime_keys if k.get("kid") == "HCLAkPub"), None)
-    ak = serialization.load_pem_public_key(ak_pem).public_numbers()
-    bound = (hcl is not None
-             and int.from_bytes(b64u(hcl["n"]), "big") == ak.n
-             and int.from_bytes(b64u(hcl["e"]), "big") == ak.e)
-    check("quote key is the vTPM attestation key the platform attests (HCLAkPub)", bound,
-          "matches" if bound else ("no HCLAkPub in token" if hcl is None else "a different key signed the quote"))
+    try:
+        ak = serialization.load_pem_public_key(ak_pem)
+    except Exception as e:
+        ak, load_error = None, type(e).__name__
+    bound = False
+    if hcl is None:
+        why = "no HCLAkPub in token"
+    elif hcl.get("kty") != "RSA":
+        why = "HCLAkPub in the token is not an RSA key"
+    elif ak is None:
+        why = f"the quote key does not load ({load_error})"
+    elif not isinstance(ak, rsa.RSAPublicKey):
+        why = "the quote key is not an RSA key, so it cannot be HCLAkPub"
+    else:
+        nums = ak.public_numbers()
+        bound = (int.from_bytes(b64u(hcl["n"]), "big") == nums.n
+                 and int.from_bytes(b64u(hcl["e"]), "big") == nums.e)
+        why = "matches" if bound else "a different key signed the quote"
+    check("quote key is the vTPM attestation key the platform attests (HCLAkPub)", bound, why)
 
     vmcfg = (tee.get("x-ms-runtime") or {}).get("vm-configuration") or {}
     check("secure boot on; boot and kernel debugging off",
@@ -226,37 +253,55 @@ def check_maa(token_path, disclosure_bytes, ak_pem, boot_values, reference, plat
     # Compared against the quote-covered values, which equal MAA's for PCRs 0 to 7 (checked above)
     # and are bound to the quote's pcrDigest for all ten (checked by the log replay). Without them,
     # PCRs 8 and 9, where the kernel and its command line land, are pinned by nothing outside the
-    # bundle, so a missing reference file is a failure rather than a skipped check.
+    # bundle, so a missing reference file is a failure rather than a skipped check. So is a partial one:
+    # a reference that omits a register pins nothing about it.
     ref = load_boot_values(reference) if reference else {}
+    full = sorted(ref) == list(range(10))
     check("quoted boot registers equal the regulator's reference values",
-          bool(ref) and all(boot_values.get(i) == v for i, v in ref.items()),
-          f"reference covers PCRs {sorted(ref)}" if ref else "no reference values supplied")
+          full and all(boot_values.get(i) == v for i, v in ref.items()),
+          (f"reference covers PCRs {sorted(ref)}" + ("" if full else ", required 0 to 9")) if ref
+          else "no reference values supplied")
 
 
 def check_gpu(nras_path, disclosure_bytes, allow_expired):
     """The accelerator root: an NVIDIA-signed attestation of this GPU, bound to this disclosure. The
     Azure CGPU image's shipped local verifier emits an HS256 token a regulator cannot verify, so only
     tokens issued by nras.attestation.nvidia.com are accepted."""
-    bundle = json.loads(Path(nras_path).read_text())
+    try:
+        bundle = json.loads(Path(nras_path).read_text())
+    except (ValueError, RecursionError) as e:
+        check("bundle contains an NVIDIA-issued GPU attestation", False, f"unreadable token file: {type(e).__name__}")
+        return
 
-    def find_jwts(o, acc):
+    def find_jwts(o, acc, depth=0):
+        # The operator writes this file, so its nesting is bounded here: a JSON string of deeply nested
+        # brackets once crashed the verifier with RecursionError instead of failing a check.
+        if depth > 32:
+            raise ValueError("GPU token file nested more than 32 levels deep")
         if isinstance(o, str) and o.strip()[:1] in ("[", "{"):
             try:
-                return find_jwts(json.loads(o), acc)
-            except ValueError:
-                pass
+                inner = json.loads(o)
+            except (ValueError, RecursionError):
+                inner = None
+            if inner is not None:
+                return find_jwts(inner, acc, depth + 1)
         if isinstance(o, str) and o.count(".") == 2:
             acc.append(o)
         elif isinstance(o, list):
             for x in o:
-                find_jwts(x, acc)
+                find_jwts(x, acc, depth + 1)
         elif isinstance(o, dict):
             for x in o.values():
-                find_jwts(x, acc)
+                find_jwts(x, acc, depth + 1)
         return acc
 
+    try:
+        found = find_jwts(bundle, [])
+    except (ValueError, RecursionError) as e:
+        check("bundle contains an NVIDIA-issued GPU attestation", False, f"unreadable token file: {e}")
+        return
     nras = []
-    for t in find_jwts(bundle, []):
+    for t in found:
         try:
             if json.loads(b64u(t.split(".")[1])).get("iss", "").startswith("https://nras.attestation.nvidia.com"):
                 nras.append(t)
@@ -299,6 +344,11 @@ def main():
     ap.add_argument("--maa-token")
     ap.add_argument("--reference-pcrs", help="regulator-held reference values for the attested boot PCRs")
     ap.add_argument("--platform", default="sevsnpvm", choices=["sevsnpvm", "tdxvm"])
+    ap.add_argument("--cpu-only", action="store_true",
+                    help="the regulator's statement that the attested machine has no GPU. Without it the GPU "
+                         "checks are required, and a missing NVIDIA token or mode capture fails")
+    ap.add_argument("--gpu", action="store_true",
+                    help="the default since 2026-10-09; accepted so that earlier commands still run")
     ap.add_argument("--nras-token")
     ap.add_argument("--cc-mode", help="nvidia-smi conf-compute capture (on-box, the operator's word)")
     ap.add_argument("--allow-expired-tokens", action="store_true",
@@ -306,6 +356,8 @@ def main():
     ap.add_argument("--verbose", action="store_true")
     ap.add_argument("--expect", choices=["accept", "reject"], default="accept")
     args = ap.parse_args()
+    if args.cpu_only and (args.gpu or args.nras_token or args.cc_mode):
+        ap.error("--cpu-only states the machine has no GPU; it cannot be combined with GPU evidence or --gpu")
 
     disclosure_bytes = Path(args.disclosure).read_bytes()
     disclosure = json.loads(disclosure_bytes)
@@ -316,8 +368,11 @@ def main():
 
     check("quote is a TPM 2.0 quote answering the regulator's challenge",
           att["magic"] == TPM_GENERATED_VALUE and att["type"] == TPM_ST_ATTEST_QUOTE
-          and att["extra_data"].hex() == args.challenge.lower(),
-          f"PCRs selected {selected_pcrs(att['selections'])}")
+          and att["extra_data"].hex() == args.challenge.lower() and selected_pcrs(att["selections"]) == list(range(11))
+          and banks_selected(att["selections"]) == [ALG_SHA256],
+          f"PCRs selected {selected_pcrs(att['selections'])}, required 0 to 10"
+          + ("" if banks_selected(att["selections"]) == [ALG_SHA256] else
+             f"; banks selected {[hex(a) for a in banks_selected(att['selections'])]}, required sha256 alone"))
     ok, how = verify_quote_signature(quote_bytes, Path(args.signature).read_bytes(), ak_pem)
     check("quote signature verifies under the key the bundle names", ok, how)
     check("disclosure's quote and key hashes match",
@@ -355,12 +410,20 @@ def main():
           f"{disclosure.get('ima_entries_checked')}/{disclosure.get('undeclared_entries')}; "
           f"verifier {mine['ima_entries_checked']}/{mine['undeclared_entries']}")
 
-    if args.nras_token:
-        check_gpu(args.nras_token, disclosure_bytes, args.allow_expired_tokens)
-    if args.cc_mode:
-        txt = Path(args.cc_mode).read_text()
-        check("GPU CC mode ON and DevTools OFF (on-box capture, not signed evidence)",
-              "CC status: ON" in txt and "DevTools Mode: OFF" in txt)
+    # Fail closed: the accelerator half of the evidence is skipped only on the regulator's explicit word.
+    if not args.cpu_only:
+        if args.nras_token:
+            check_gpu(args.nras_token, disclosure_bytes, args.allow_expired_tokens)
+        else:
+            check("bundle contains an NVIDIA-issued GPU attestation", False,
+                  "no NVIDIA token supplied (pass --cpu-only if the machine has no GPU)")
+        if args.cc_mode:
+            txt = Path(args.cc_mode).read_text()
+            check("GPU CC mode ON and DevTools OFF (on-box capture, not signed evidence)",
+                  "CC status: ON" in txt and "DevTools Mode: OFF" in txt)
+        else:
+            check("GPU CC mode ON and DevTools OFF (on-box capture, not signed evidence)", False,
+                  "no capture supplied")
 
     check("declaration and baseline the operator used are the approved ones",
           sha256_file(args.declaration) == disclosure.get("declaration_sha256")
@@ -383,7 +446,10 @@ def main():
           f"declared configuration present by digest: {mine['config_in_measured_window']}")
     print("  - it holds the file names and digests behind those counts, never the weights, outputs or prompts")
     print("not covered: which IMA policy was loaded (a single unmeasured write on this image); work an")
-    print("already-declared process submits to the accelerator; code that never arrives as a file.")
+    print("already-declared process submits to the accelerator; code that never arrives as a file; when")
+    print("the quote was made (fresh only if the regulator generated --challenge for this receipt).")
+    if args.cpu_only:
+        print("GPU checks not run: --cpu-only, the regulator's statement that this machine has no GPU.")
 
     failed = [r for r in results if r[0] == "FAIL"]
     print(f"\n{len(results) - len(failed)}/{len(results)} checks passed")

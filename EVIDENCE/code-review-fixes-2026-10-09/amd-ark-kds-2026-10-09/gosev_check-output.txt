@@ -1,0 +1,4 @@
+gosev-genoa.pem SEV-Genoa 0324d55bcd48ba877a8fd87c0e1b4934dec8448e3807a24384a34dc6a6c9ebb8 
+gosev-genoa.pem ARK-Genoa 429a69c9422aa258ee4d8db5fcda9c6470ef15f8cd5a9cebd6cbc7d90b863831 PIN
+gosev-milan.pem SEV-Milan 42491669ccb851d627ea9846cd24eccbeb7de7c2a62740120fff88001d38ebb6 
+gosev-milan.pem ARK-Milan 9f056bee44377e29308cb5ffa895bdfb62d18881fa6bed8d6f075b0204089cb9 PIN

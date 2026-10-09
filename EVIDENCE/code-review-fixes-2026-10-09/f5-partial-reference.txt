@@ -1,0 +1,8 @@
+F5. Run 3 accept bundle verified against a reference that covers PCR 0 alone.
+
+--- before (exit 1)
+[PASS] quoted boot registers equal the regulator's reference values  (reference covers PCRs [0])
+20/21 checks passed
+--- after (exit 1)
+[FAIL] quoted boot registers equal the regulator's reference values  (reference covers PCRs [0], required 0 to 9)
+19/21 checks passed

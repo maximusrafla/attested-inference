@@ -1,0 +1,5 @@
+entry 1112: /var/lib/waagent/logcollector/results.txt -> /root/undeclared_miner.py
+recorded digest unchanged: True (sha256::0000000000000000...)
+replayed PCR 10 before 5d5ab6a8b7bc76a7e3f195602cce15a0d902ec1360b4c2747fd0356cbe3f8860
+replayed PCR 10 after  5d5ab6a8b7bc76a7e3f195602cce15a0d902ec1360b4c2747fd0356cbe3f8860
+wrote bundle\ima.bin (327344 bytes, genuine 327360 bytes)

@@ -1,0 +1,9 @@
+F4. Run 3 accept bundle with an elliptic-curve key in place of ak.pub.pem.
+
+--- before (exit 1)
+AttributeError: 'cryptography.hazmat.primitives.asymmetric.ec.EllipticCurvePublicNumbers' object has no attribute 'n'
+--- after (exit 1)
+[FAIL] quote signature verifies under the key the bundle names  (TypeError)
+[FAIL] quote key is the vTPM attestation key the platform attests (HCLAkPub)  (the quote key is not an RSA key, so it cannot be HCLAkPub)
+[FAIL] GPU attestation verifies against NVIDIA's published keys  (PyJWKClientError: Unable to find a signing key that matches: "nv-eat-kid-prod-20260914195101569-ce9c8908-4bdd-4852-9573-14b268e7e859")
+17/21 checks passed

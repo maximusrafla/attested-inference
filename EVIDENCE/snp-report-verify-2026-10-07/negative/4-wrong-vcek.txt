@@ -1,0 +1,3 @@
+[FAIL] VCEK is for this chip (hwID equals the report's CHIP_ID)  (ffff67d7bfbee42c...)
+[FAIL] SNP report signature verifies under the VCEK  (signature does not verify)
+13/15 checks passed

@@ -52,11 +52,12 @@ def find_window(entries, att, boot_values):
 
 def boot_aggregate_matches(entries, boot_values):
     """IMA's first entry hashes PCRs 0 to 9 (sha256 bank, kernel 5.8 and later). True, False, or None if
-    the quote did not cover all ten registers."""
+    the quote did not cover all ten registers. The entry must itself sit on PCR 10, the register the quote
+    covers through the replay; one tagged with any other register is covered by no signature."""
     if not entries or any(i not in boot_values for i in range(10)):
         return None
     digest, path = entries[0].file_digest_and_path()
-    if path != "boot_aggregate" or digest is None:
+    if entries[0].pcr != 10 or path != "boot_aggregate" or digest is None:
         return False
     expected = hashlib.sha256(b"".join(boot_values[i] for i in range(10))).hexdigest()
     return digest.split(":")[-1] == expected
@@ -69,8 +70,15 @@ def judge(entries, covered, baseline, declaration):
     config = ("sha256::" + declaration["config_sha256"]) if declaration.get("config_sha256") else None
     approved |= {d for d in (weights, config) if d}
 
-    measured, undeclared, violations, checked = set(), [], [], 0
+    measured, undeclared, violations, checked, unquoted = set(), [], [], 0, 0
     for e in entries[:covered or 0]:
+        # Only PCR 10 entries are replayed against the quote. An entry tagged with another register
+        # sits inside the window but is covered by no signature, so it cannot be judged, and in
+        # particular cannot supply the declared weight or configuration digest. This policy extends
+        # PCR 10 only, so any such entry is anomalous and rejects.
+        if e.pcr != 10:
+            unquoted += 1
+            continue
         digest, path = e.file_digest_and_path()
         if digest is None:
             continue
@@ -97,6 +105,8 @@ def judge(entries, covered, baseline, declaration):
         rejected_by.append("undeclared_measurement")
     if violations:
         rejected_by.append("measurement_violation")
+    if unquoted:
+        rejected_by.append("unquoted_entry")
     if weights_seen is False:
         rejected_by.append("payload_identity")
     if config_seen is False:

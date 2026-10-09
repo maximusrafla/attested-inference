@@ -1,0 +1,5 @@
+verify_all.sh with CCV_APPROVED unset. 192.0.2.1 is a documentation address; the wrapper stops before any network call.
+
+exit 2
+REFUSING: set CCV_APPROVED to the regulator's own approved sets. Judging the operator's copy would let
+the operator approve whatever it ran.

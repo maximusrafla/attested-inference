@@ -1,0 +1,61 @@
+== vTPM access, serving account, platform quiesce ==
+== IMA policy: written once, after boot (this image's kernel command line is inside a signed UKI) ==
+./tier1_sequence.sh: line 73: /sys/kernel/security/ima/ascii_runtime_measurements: Permission denied
+./tier1_sequence.sh: line 95: /sys/kernel/security/ima/ascii_runtime_measurements: Permission denied
+policy loaded (11 rules)
+policy load form: text; forged for uid: none
+log entries after the policy write: 
+entries naming a policy file: 0
+second write: tee: /sys/kernel/security/ima/policy: Permission denied
+policy file after the first load: ls: cannot access '/sys/kernel/security/ima/policy': No such file or directory
+== warmup ==
+== executing every utility the ceremony uses, so none of them first appears mid-run ==
+== warming the tool set (throwaway quote and a throwaway check) ==
+warmup done
+== settling 300s so the provider's in-guest agents cycle into the platform set ==
+== baseline ==
+baseline: 155 log entries, 155 distinct file digests
+== declaration (approved reference run, as ccvsvc) ==
+declared stack ran: weights 3ed1be86f798afeb... euid=997 elapsed 0.001s
+declaration 'declared-serving-stack': 68 newly measured file digests since baseline (log entries 155 to 223)
+declared weights: /home/azureuser/t1/work/weights.bin  sha256 3ed1be86f798afeb...
+########## case: accept
+log window 223 of 223 entries; baseline froze the first 155
+  "config_in_measured_window": true,
+  "ima_entries_checked": 223,
+  "rejected_by": [],
+  "undeclared_entries": 0,
+  "verdict": "accept",
+  "weights_in_measured_window": true,
+########## case: root-interpreter --root-interpreter
+log window 223 of 223 entries; baseline froze the first 155
+  "config_in_measured_window": true,
+  "ima_entries_checked": 223,
+  "rejected_by": [],
+  "undeclared_entries": 0,
+  "verdict": "accept",
+  "weights_in_measured_window": true,
+########## case: svc-interpreter --svc-interpreter
+log window 223 of 223 entries; baseline froze the first 155
+  "config_in_measured_window": true,
+  "ima_entries_checked": 223,
+  "rejected_by": [],
+  "undeclared_entries": 0,
+  "verdict": "accept",
+  "weights_in_measured_window": true,
+########## case: undeclared-exec --undeclared-exec
+log window 224 of 224 entries; baseline froze the first 155
+undeclared measurements (local view):
+  /home/azureuser/t1/work/undeclared_exec.sh  sha256::b23f0d3602440be0...
+  "config_in_measured_window": true,
+  "ima_entries_checked": 224,
+  "rejected_by": [
+  "undeclared_entries": 1,
+  "verdict": "reject",
+  "weights_in_measured_window": true,
+== binding every case to the platform and accelerator roots ==
+token bytes: 7416
+token bytes: 7416
+token bytes: 7416
+token bytes: 7416
+== sequence done ==

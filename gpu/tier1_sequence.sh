@@ -58,10 +58,48 @@ POLICY=$(printf '%s\n' \
   "measure func=FILE_CHECK mask=^MAY_READ uid=$SVC_UID" \
   'measure func=MODULE_CHECK')
 echo "$POLICY" > ~/ima-policy-in-force.txt
-printf '%s\n' "$POLICY" | sudo tee /sys/kernel/security/ima/policy >/dev/null
-echo "policy loaded ($(wc -l < ~/ima-policy-in-force.txt) rules); second write: $(printf 'measure func=BPRM_CHECK mask=MAY_EXEC\n' | sudo tee /sys/kernel/security/ima/policy >/dev/null 2>&1 && echo ACCEPTED || echo DENIED)"
 
-rm -rf ~/t1/work ~/t1/out ~/t1/approved
+# Kernel state the policy-load findings depend on (added 2026-10-07). Researcher-side record, not evidence
+# a regulator receives: the command line (no ima_policy= means only the Secure Boot arch rules run before
+# this write), Secure Boot, lockdown, and the build options that decide whether a policy load is measured.
+IMA_ASCII=/sys/kernel/security/ima/ascii_runtime_measurements
+{
+  echo "uname: $(uname -r)"
+  echo "cmdline: $(cat /proc/cmdline)"
+  echo "secure boot: $(mokutil --sb-state 2>/dev/null || echo 'mokutil unavailable')"
+  echo "lockdown: $(cat /sys/kernel/security/lockdown 2>/dev/null || echo unreadable)"
+  grep -E 'CONFIG_IMA_(WRITE_POLICY|READ_POLICY|ARCH_POLICY|APPRAISE|APPRAISE_BUILD_POLICY|APPRAISE_REQUIRE_POLICY_SIGS)=|CONFIG_IMA_(WRITE_POLICY|READ_POLICY|APPRAISE_REQUIRE_POLICY_SIGS) is not set' \
+    "/boot/config-$(uname -r)" 2>/dev/null || echo "kernel config unreadable"
+  echo "log entries before the policy write: $(sudo cat "$IMA_ASCII" | wc -l)"
+} > ~/kernel-state.txt
+
+# CCV_FORGE_UID=<uid>: THE FORGED-POLICY DEMONSTRATION. The operator loads a policy whose first rules exempt
+# one account from execution measurement, then claims the approved policy (ima-policy-in-force.txt is left
+# as the approved text, which is all a regulator would ever be shown). First match wins in IMA, so these
+# rules beat every later measure rule for that account. ima-policy-actually-loaded.txt is the truth, kept
+# researcher-side. CCV_POLICY_LOAD=path loads the policy by absolute path instead of as text.
+LOADED="$POLICY"
+if [ -n "${CCV_FORGE_UID:-}" ]; then
+  LOADED=$(printf '%s\n' "dont_measure func=BPRM_CHECK uid=$CCV_FORGE_UID" \
+                         "dont_measure func=MMAP_CHECK uid=$CCV_FORGE_UID" "$POLICY")
+fi
+echo "$LOADED" > ~/ima-policy-actually-loaded.txt
+if [ "${CCV_POLICY_LOAD:-text}" = path ]; then
+  sudo install -m 0644 ~/ima-policy-actually-loaded.txt /etc/ima-policy-loaded
+  echo /etc/ima-policy-loaded | sudo tee /sys/kernel/security/ima/policy >/dev/null
+else
+  printf '%s\n' "$LOADED" | sudo tee /sys/kernel/security/ima/policy >/dev/null
+fi
+{
+  echo "policy load form: ${CCV_POLICY_LOAD:-text}; forged for uid: ${CCV_FORGE_UID:-none}"
+  echo "log entries after the policy write: $(sudo cat "$IMA_ASCII" | wc -l)"
+  echo "entries naming a policy file: $(sudo grep -c -E 'ima-policy|/etc/ima' "$IMA_ASCII" || true)"
+  echo "second write: $(printf 'measure func=BPRM_CHECK mask=MAY_EXEC\n' | sudo tee /sys/kernel/security/ima/policy 2>&1 >/dev/null || true)"
+  echo "policy file after the first load: $(ls -l /sys/kernel/security/ima/policy 2>&1 || true)"
+} >> ~/kernel-state.txt
+echo "policy loaded ($(wc -l < ~/ima-policy-actually-loaded.txt) rules)"; tail -5 ~/kernel-state.txt
+
+sudo rm -rf ~/t1/work ~/t1/out ~/t1/approved  # svc-out holds files the serving account owns
 
 echo "== warmup =="
 ./tier1.sh warmup 2>&1 | tail -3
@@ -87,5 +125,5 @@ echo "== binding every case to the platform and accelerator roots =="
 for c in "${CASES[@]}"; do
   ./tier1.sh bind "${c%% *}" "$REGION" 2>&1 | grep -E "token bytes|not readable|NRAS|error" || true
 done
-cp ~/ima-policy-in-force.txt ~/t1/out/
+cp ~/ima-policy-in-force.txt ~/ima-policy-actually-loaded.txt ~/kernel-state.txt ~/t1/out/
 echo "== sequence done =="

@@ -5,8 +5,8 @@ returned**, so it now works as a reproduce document rather than only a plan. Res
 `../EVIDENCE/e1-adaptive-adversary/`.
 
 
-**What E1 measures.** Every occupancy number in this repository, the roughly 6 percent and roughly 19 percent
-widths included, was measured against an adversary that never reacts to the verifier. E1 measures the one that
+**What E1 measures.** Every occupancy number measured before E1 was measured against an adversary that never
+reacts to the verifier. E1 measures the one that
 does: it pauses its hidden work while a challenge is in flight and resumes after. Two outcomes, both worth
 having. Either the occupancy check reads clean, which is the honest demonstration that the instrument does not
 survive a reactive operator, or the trade becomes statable: what the verifier's own duty cycle buys, and what
@@ -124,10 +124,9 @@ caught no YES YES YES YES YES
 ```
 
 Same context, against a full-contention drop of 37.5 percent: 0.07 percent at 0 ms, 4.82 at 100, 9.35 at 250,
-the last two caught. Fitted slope is 0.046 percent of throughput per millisecond of reaction, so the crossover
-lands at **about 15 milliseconds on a one second window, about 1.5 percent of the window**, and it scales with
-window length. Our own told-in-advance implementation measures 7.7 ms mean and 15.7 ms max, inside the deadline
-by a factor of two with its worst case touching it. About 16 minutes.
+the last two caught. The reaction result to quote is the v2 rerun's measured bracket: not caught at 9.6 ms,
+caught at 15.2 ms, on one-second windows with two repeats per point, which does not establish a deadline
+(`../EVIDENCE/e1v2-adaptive-adversary/README.md`). About 16 minutes.
 
 ## Teardown
 
