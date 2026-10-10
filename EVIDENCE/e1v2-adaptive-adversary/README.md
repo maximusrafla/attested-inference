@@ -86,7 +86,8 @@ run 30.1 to 30.8 s, which put the lowest duty just above nominal and the two hig
 column is the separate process's; the same process kept 0.88, 0.72 and 0.50.
 
 **The new positive: a separate process leaks.** Pooled over the three duty cycles its drops average 0.33
-percent (nine repeats, one-sided p 0.002). Only the 15-challenge point crosses its threshold, and marginally:
+percent (nine repeats, one-sided p 0.002 if the paired setup is unbiased; 0.08 against a bias of 0.2 percent,
+the upper end of the bias the leak experiment suggests). Only the 15-challenge point crosses its threshold, and marginally:
 0.48 against 0.46 on three repeats, which should be described as suggestive rather than established. With the
 challenge length fixed at one second and only the count varied (3, 8, 15), no trend was established; the leak
 against challenge length is in `../e1b-leak-vs-windows/`. Same-context work has nothing to schedule in and

@@ -41,6 +41,7 @@
   95% chi-square interval on that SD, high end                     0.0637   (report: 0.064%)
   largest |t| of a setting's mean (the -0.037% setting)            4.62   (report: 4.6)
   the 8-pair arm alone (6 df)                                      0.0454   (report: 0.045%)
+  root-mean-square of the 20 pairs about zero, offsets included    0.0420   (report: 0.042%)
 
 2. CONSTANT-RATE HIDDEN WORK AGAINST THE SAME-INPUT SPREAD
   same process, 2026-09-03 (summary data): 4.33% -> 4.50%, 8.27% -> 8.52%, 11.93% -> 12.27%, 15.29% -> 15.74%, 21.21% -> 21.94%
@@ -58,6 +59,10 @@
   the other fourteen points / pooled SD, lowest                    43.7   (report: 44)
   the other fourteen points / pooled SD, highest                   665.0   (report: 665)
   the 0.92% point is from the 2026-09-04 session, later than the spread's two 2026-09-03 arms
+    within its own session: SD of the six pairs at the 0.92% point 0.0461   (report: 0.046%)
+    the drop in units of that SD                                   20.0   (report: 20)
+    95% t-interval on the 0.92% mean, low                          0.8717   (report: 0.87%)
+    95% t-interval on the 0.92% mean, high                         0.9684   (report: 0.97%)
   lowest share in the 2026-09-03 same-process session              4.3257   (report: 4.33%)
   its mean drop (the threshold's scaling anchor; summary data)     4.4978   (report: 4.50%)
   highest share in the 2026-09-04 session                          7.9283   (report: 7.93%)
@@ -133,6 +138,15 @@
   B1: margin above the rule, points                                0.023   (report: 0.02)
   B1 pooled over the three duties: mean of 9 repeats               0.326   (report: 0.33)
   B1 pooled: one-sided p                                           0.0019   (report: 0.002)
+  B1: each point's 95% t-interval includes zero (-0.45 to 0.87, -0.21 to 0.79, -0.17 to 1.13) True   (report: every point's interval includes zero)
+    B1 lowest duty: interval, low                                  -0.450   (report: -0.45)
+    B1 lowest duty: interval, high                                 0.870   (report: 0.87)
+    B1 highest duty: interval, low                                 -0.175   (report: -0.17)
+    B1 highest duty: interval, high                                1.133   (report: 1.13)
+  B1 pooled: 95% t-interval, low                                   0.1392   (report: 0.14)
+  B1 pooled: 95% t-interval, high                                  0.5134   (report: 0.51)
+  B1 pooled: one-sided p against a 0.1% bias                       0.0118   (report: 0.01)
+  B1 pooled: one-sided p against a 0.2% bias                       0.0791   (report: 0.08)
   B1, one-second challenges, drop against their number (3, 8, 15): slope 0.0227% per challenge, p = 0.18
     no trend established at a fixed one-second challenge (p > 0.05) True   (report: no trend was established)
   B2 hidden work's share of the device with no verifier, 51.68%, within 45% to 55% True   (report: about half the device)
@@ -153,6 +167,11 @@
   B2 asked 50%: detected (mean > 3 SE)                             False   (report: False)
   B2 pooled over the three duties: mean of 9 repeats               0.062   (report: 0.06)
   B2 pooled: one-sided p                                           0.0179   (report: 0.02)
+  B2: each point's 95% t-interval includes zero (-0.19 to 0.37, -0.07 to 0.21, -0.10 to 0.15) True   (report: every point's interval includes zero)
+    B2 all three intervals lie within, low                         -0.195   (report: -0.19)
+    B2 all three intervals lie within, high                        0.369   (report: 0.37)
+  B2 pooled: 95% t-interval, low                                   0.0052   (report: 0.005)
+  B2 pooled: 95% t-interval, high                                  0.1178   (report: 0.12)
   B1 separate process's mean reaction to the flag, ms              10.96   (report: 11)
   duty sweep runs, shortest, s                                     30.07   (report: 30.1)
   duty sweep runs, longest, s                                      30.79   (report: 30.8)
@@ -176,6 +195,16 @@
   30 challenges: detected (mean > 3 SE = 0.199)                    True   (report: True)
   60 challenges: mean drop                                         0.966   (report: 0.97)
   60 challenges: detected (mean > 3 SE = 0.214)                    True   (report: True)
+   5 challenges: 95% t-interval, low                               -0.091   (report: -0.09)
+   5 challenges: 95% t-interval, high                              0.242   (report: 0.24)
+  15 challenges: 95% t-interval, low                               -0.512   (report: -0.51)
+  15 challenges: 95% t-interval, high                              2.628   (report: 2.63)
+  30 challenges: 95% t-interval, low                               0.468   (report: 0.47)
+  30 challenges: 95% t-interval, high                              0.810   (report: 0.81)
+  60 challenges: 95% t-interval, low                               0.782   (report: 0.78)
+  60 challenges: 95% t-interval, high                              1.149   (report: 1.15)
+  the four settings' run order, challenges per run                 [15, 30, 60, 5]   (report: [15, 30, 60, 5])
+    the block run last (5 challenges) had the smallest mean leak   True   (report: the block run last had the smallest leak)
   separate process's reaction to the flag, lowest arm mean, ms     8.05   (report: 8.0)
   separate process's reaction to the flag, highest arm mean, ms    10.26   (report: 10.3)
     single challenges, shortest reaction, ms                       0.465   (report: 0.5)
@@ -221,4 +250,4 @@
   work over the bracket as % of the single ceiling run             84.73   (report: 84.7%)
   the machine's own timing, same ratio                             88.09   (report: 88.1%)
 
-190 figures asserted against the report.
+219 figures asserted against the report.

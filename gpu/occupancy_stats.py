@@ -159,6 +159,10 @@ check("largest |t| of a setting's mean (the -0.037% setting)", -min(tvals), "4.6
 own = by_arm[arms[0][0]]
 own_sd = math.sqrt(sum((n - 1) * s * s for s, n, _ in own) / sum(n - 1 for _, n, _ in own))
 check("the 8-pair arm alone (6 df)", own_sd, "0.045%", 0.0005)
+# The pooled SD is taken about each setting's own mean. Counting each setting's offset from zero as well
+# (sum of squares about zero, rebuilt from the per-setting summaries) moves it by about 2%.
+ss0 = sum((n - 1) * s * s + n * d * d for lst in by_arm.values() for s, n, d in lst)
+check("root-mean-square of the 20 pairs about zero, offsets included", math.sqrt(ss0 / 20), "0.042%", 0.0005)
 
 # ---------------------------------------------------------------- 2. constant-rate response against it
 section("2. CONSTANT-RATE HIDDEN WORK AGAINST THE SAME-INPUT SPREAD")
@@ -193,6 +197,14 @@ ratios = sorted(d / pooled for _, d in allpts)
 check("the other fourteen points / pooled SD, lowest", ratios[1], "44", 0.5, "%.1f")
 check("the other fourteen points / pooled SD, highest", ratios[-1], "665", 0.5, "%.1f")
 print("  the 0.92% point is from the 2026-09-04 session, later than the spread's two 2026-09-03 arms")
+low = min(lo["modes"]["nonadaptive"]["duty_response"], key=lambda r: 1 - r["mean_ratio"])
+low_n = len(low["undeclared_iterations_in_window"])
+low_sd = 100 * low["stdev_ratio"]
+check("  within its own session: SD of the six pairs at the 0.92% point", low_sd, "0.046%", 0.0005)
+check("  the drop in units of that SD", smallest / low_sd, "20", 0.5, "%.1f")
+h = stats.t.ppf(0.975, low_n - 1) * low_sd / math.sqrt(low_n)
+check("  95% t-interval on the 0.92% mean, low", smallest - h, "0.87%", 0.005)
+check("  95% t-interval on the 0.92% mean, high", smallest + h, "0.97%", 0.005)
 check("lowest share in the 2026-09-03 same-process session", v2[0][0], "4.33%", 0.005)
 check("its mean drop (the threshold's scaling anchor; summary data)", v2[0][1], "4.50%", 0.005)
 check("highest share in the 2026-09-04 session", e1c[-1][0], "7.93%", 0.005)
@@ -327,6 +339,33 @@ for key, d in (("B1", b1), ("B2", b2)):
     t = statistics.mean(allv) / (statistics.stdev(allv) / math.sqrt(len(allv)))
     check("%s pooled over the three duties: mean of %d repeats" % (key, len(allv)), statistics.mean(allv), pooled_stated[key][0], 0.005, "%.3f")
     check("%s pooled: one-sided p" % key, stats.t.sf(t, len(allv) - 1), pooled_stated[key][1], 0.0015 if key == "B1" else 0.005, "%.4f")
+    # 95% t-intervals: every single point's includes zero (three repeats); the pooled one is stated.
+    spans = []
+    for p in pts:
+        v = [r["summary"]["in_window_drop_pct"] for r in p["repeats"]]
+        hh = stats.t.ppf(0.975, len(v) - 1) * statistics.stdev(v) / math.sqrt(len(v))
+        spans.append((statistics.mean(v) - hh, statistics.mean(v) + hh))
+    check_true("%s: each point's 95%% t-interval includes zero (%s)" % (key, ", ".join("%.2f to %.2f" % s for s in spans)),
+               all(a < 0 < b for a, b in spans), "every point's interval includes zero")
+    if key == "B1":
+        check("  B1 lowest duty: interval, low", spans[0][0], "-0.45", 0.005, "%.3f")
+        check("  B1 lowest duty: interval, high", spans[0][1], "0.87", 0.005, "%.3f")
+        check("  B1 highest duty: interval, low", spans[-1][0], "-0.17", 0.005, "%.3f")
+        check("  B1 highest duty: interval, high", spans[-1][1], "1.13", 0.005, "%.3f")
+    else:
+        check("  B2 all three intervals lie within, low", min(s[0] for s in spans), "-0.19", 0.005, "%.3f")
+        check("  B2 all three intervals lie within, high", max(s[1] for s in spans), "0.37", 0.005, "%.3f")
+    se_all = statistics.stdev(allv) / math.sqrt(len(allv))
+    hh = stats.t.ppf(0.975, len(allv) - 1) * se_all
+    pooled_ci = {"B1": ("0.14", "0.51"), "B2": ("0.005", "0.12")}[key]
+    check("%s pooled: 95%% t-interval, low" % key, statistics.mean(allv) - hh, pooled_ci[0], 0.005, "%.4f")
+    check("%s pooled: 95%% t-interval, high" % key, statistics.mean(allv) + hh, pooled_ci[1], 0.005, "%.4f")
+    if key == "B1":
+        # The pooled p assumes the paired setup has no bias. Section 6 infers a bias of about 0.1% to 0.2%
+        # (argued, from one 0.15% gain); against a bias of that size in the drop's direction:
+        for bias, stated_p in ((0.1, "0.01"), (0.2, "0.08")):
+            check("B1 pooled: one-sided p against a %.1f%% bias" % bias,
+                  stats.t.sf((statistics.mean(allv) - bias) / se_all, len(allv) - 1), stated_p, 0.005, "%.4f")
     if key == "B1":
         lr = stats.linregress(xs, allv)
         print("  B1, one-second challenges, drop against their number (3, 8, 15): slope %.4f%% per challenge, p = %.2f"
@@ -364,6 +403,16 @@ for n, d in e1b.items():
     lat = [x for r in reps for x in (r["contended"].get("hidden_counters") or {}).get("reaction_latency_s", [])]
     lat_by_arm[n] = 1000 * statistics.mean(lat)
     all_lat += [1000 * x for x in lat]
+for n, (lo_s, hi_s) in ((5, ("-0.09", "0.24")), (15, ("-0.51", "2.63")), (30, ("0.47", "0.81")), (60, ("0.78", "1.15"))):
+    hh = stats.t.ppf(0.975, len(per[n]) - 1) * statistics.stdev(per[n]) / math.sqrt(len(per[n]))
+    check("%2d challenges: 95%% t-interval, low" % n, statistics.mean(per[n]) - hh, lo_s, 0.005, "%.3f")
+    check("%2d challenges: 95%% t-interval, high" % n, statistics.mean(per[n]) + hh, hi_s, 0.005, "%.3f")
+# The four settings ran in blocks, one after another, not interleaved: read the order from run.log's arm headers.
+order = [(int(round(15 / float(re.search(r"window (\S+)", line).group(1)))), t)
+         for line, t in stamps(E1B / "run.log") if line.startswith("=== separate")]
+check_same("the four settings' run order, challenges per run", [n for n, _ in order], [15, 30, 60, 5])
+check_true("  the block run last (5 challenges) had the smallest mean leak",
+           min(per, key=lambda n: statistics.mean(per[n])) == order[-1][0], "the block run last had the smallest leak")
 check("separate process's reaction to the flag, lowest arm mean, ms", min(lat_by_arm.values()), "8.0", 0.05, "%.2f")
 check("separate process's reaction to the flag, highest arm mean, ms", max(lat_by_arm.values()), "10.3", 0.05, "%.2f")
 check("  single challenges, shortest reaction, ms", min(all_lat), "0.5", 0.05, "%.3f")

@@ -781,7 +781,8 @@ retained files and the harness source. What changed, applied to the READMEs on t
   retired. At a fixed 1-second challenge, varying only the count (3, 8, 15), no trend was established.
 - **Duty sweep.** The 25 percent setting ran 8 one-second challenges in 30 s and achieved 26.6 percent; the
   50 percent setting achieved 49.3 (separate process) and 49.5 (same process). Pooled over the three duties: separate process mean 0.33 percent,
-  one-sided p 0.002 (9 repeats); same process +0.06 percent, p 0.02 (a small leak or a setup bias).
+  one-sided p 0.002 (9 repeats) if the paired setup is unbiased, 0.08 against a 0.2 percent bias (corrected
+  2026-10-10); same process +0.06 percent, p 0.02 (a small leak or a setup bias).
   Per-point values unchanged.
 - **E1c.** Drop per share against the session's 20-second sustained rates is 1.10 to 1.21 (was about 1.16 to
   1.20, and 1.17 to 1.19 in its README); its different-input paired spread ranges 0.49 to 1.55 percent
