@@ -553,11 +553,12 @@ retained ~90 days.
 ## E1b, 2026-09-03 (UTC 09-04 01:20 to 02:29): leak versus window count at fixed duty
 
 One `Standard_NCC40ads_H100_v5` in eastus2, same image and driver as E1 v2, torch pinned 2.13.0. About 1.3
-GPU-hours, $9 to $12. Question: is the v2 separate-process leak (marginal at n=3) real? Answer: yes,
-and it is paid per transition. At 25 percent duty over 60 s with six pairs per arm, the in-window drop is
-0.08 / 0.45 / 0.64 / 0.97 percent at 5 / 15 / 30 / 60 windows (log-log exponent about 1.0), the same-context
-arm is -0.15. Mechanism from the competitor's counters: 8 to 10 ms of reaction overlap per window at about
-half contention. Evidence `e1b-leak-vs-windows/`. Two gotchas for the log: (18) `provision_gpu.ps1` exits nonzero on an Azure stderr WARNING after the VM
+GPU-hours, $9 to $12. Question: is the v2 separate-process leak (marginal at n=3) real? Answer: in
+this session, yes. At 25 percent duty over 60 s with six pairs per arm, the in-window drop is
+0.08 / 1.06 / 0.64 / 0.97 percent at 5 / 15 / 30 / 60 windows (1.06 not called by the mean, all six repeats
+positive; the four arms ran in blocks, 15, 30, 60, 5, so drift is not excluded), the same-context arm is -0.15.
+Mechanism, argued from the competitor's counters: 8 to 10 ms of reaction overlap per window at about half
+contention; whether count or length drives the leak is not separated. Evidence `e1b-leak-vs-windows/`. Two gotchas for the log: (18) `provision_gpu.ps1` exits nonzero on an Azure stderr WARNING after the VM
 is already created, because `$ErrorActionPreference = "Stop"` turns PowerShell's NativeCommandError wrapper
 into a stop; the IP and start files then have to be written by hand. (19) The first reference/contended pair
 of a fresh session runs on a cold, boosted device (reference 457 against 434 TFLOP/s for every later
@@ -776,7 +777,8 @@ retained files and the harness source. What changed, applied to the READMEs on t
   all six repeats positive (sign test 1 in 64); 0.45 percent and detected only with the post-hoc exclusion.
   Slope through all 24 repeats 0.0105 percent per challenge, standard error 0.0078 (p 0.20); the earlier
   "0.0108 through all repeats" was `e1v2_analyse.py`'s fit through the four arm means. Medians 0.0145,
-  bootstrap standard error 0.0045 (was 0.0030). Without exclusion the rise is established by rank tests
+  bootstrap standard error 0.0045 (was 0.0030). Without exclusion the rise shows in rank tests (the four settings ran in blocks, 15, 30, 60, 5, so drift within
+  the session is not excluded)
   (Spearman 0.83, permutation p below 1e-5; Theil-Sen 0.016 percent per challenge); "the slope is not established" is
   retired. At a fixed 1-second challenge, varying only the count (3, 8, 15), no trend was established.
 - **Duty sweep.** The 25 percent setting ran 8 one-second challenges in 30 s and achieved 26.6 percent; the

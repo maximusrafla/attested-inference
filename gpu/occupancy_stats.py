@@ -197,6 +197,24 @@ ratios = sorted(d / pooled for _, d in allpts)
 check("the other fourteen points / pooled SD, lowest", ratios[1], "44", 0.5, "%.1f")
 check("the other fourteen points / pooled SD, highest", ratios[-1], "665", 0.5, "%.1f")
 print("  the 0.92% point is from the 2026-09-04 session, later than the spread's two 2026-09-03 arms")
+# The same comparison within one session. The 8-pair arm (BOUND-adaptive.json), the 2026-09-03 same-process
+# points (BOUND-nonadaptive.json) and the separate-process points (A1-sep-nonadaptive.json) all come from the one
+# e1v2 session (EVIDENCE/e1v2-adaptive-adversary/README.md: "One session on 2026-09-03").
+own_df = sum(n - 1 for _, n, _ in own)
+check("  the 8-pair arm's degrees of freedom", own_df, "6", 0, "%d")
+own_lo = own_sd * math.sqrt(own_df / stats.chi2.ppf(0.975, own_df))
+own_hi = own_sd * math.sqrt(own_df / stats.chi2.ppf(0.025, own_df))
+check("  95% chi-square interval on the 8-pair arm's SD, low end", own_lo, "0.029%", 0.0005)
+check("  95% chi-square interval on the 8-pair arm's SD, high end", own_hi, "0.100%", 0.0005)
+same_day = v2 + sep
+sd_share, sd_drop = min(same_day, key=lambda p: p[1])
+check("same session as the 8-pair arm: smallest constant-rate mean drop", sd_drop, "2.04%", 0.005)
+check("  its share of the device (separate process)", sd_share, "1.1%", 0.05, "%.2f")
+check_true("  that point is a separate-process one", (sd_share, sd_drop) in sep, "separate process")
+check("  the session's lowest same-process share", v2[0][0], "4.33%", 0.005)
+check("  smallest same-session drop / the 8-pair arm's SD", sd_drop / own_sd, "45", 0.5, "%.1f")
+check("    across that SD's 95% interval: low", sd_drop / own_hi, "20", 0.5, "%.1f")
+check("    across that SD's 95% interval: high", sd_drop / own_lo, "70", 0.5, "%.1f")
 low = min(lo["modes"]["nonadaptive"]["duty_response"], key=lambda r: 1 - r["mean_ratio"])
 low_n = len(low["undeclared_iterations_in_window"])
 low_sd = 100 * low["stdev_ratio"]
@@ -380,6 +398,10 @@ check("challenge windows, shortest, s", min(window_lengths), "1.001", 0.0005, "%
 check("challenge windows, longest, s", max(window_lengths), "1.026", 0.0005, "%.4f")
 check("false alarm of mean > 3 SE with three repeats, P(t2 > 3), %", 100 * stats.t.sf(3, 2), "4.8%", 0.05, "%.2f")
 check("  as 1 in N", 1 / stats.t.sf(3, 2), "21", 0.5, "%.1f")
+# Several points are tested: the chance that a clean arm crosses somewhere, if its points are independent and unbiased.
+p_one = stats.t.sf(3, 2)
+check("  a clean three-point arm crosses at least once, as 1 in N", 1 / (1 - (1 - p_one) ** 3), "7", 0.5, "%.2f")
+check("  at least one of all six clean points crosses, as 1 in N", 1 / (1 - (1 - p_one) ** 6), "4", 0.5, "%.2f")
 for name, f, sh, dr in (("positive control, small", "B4-poscontrol-small.json", "3.97", "4.47"),
                         ("positive control, large", "B3-poscontrol-large.json", "49.31", "54.24")):
     a = load(E1V2 / f)["points"][0]["aggregate"]
@@ -413,6 +435,15 @@ order = [(int(round(15 / float(re.search(r"window (\S+)", line).group(1)))), t)
 check_same("the four settings' run order, challenges per run", [n for n, _ in order], [15, 30, 60, 5])
 check_true("  the block run last (5 challenges) had the smallest mean leak",
            min(per, key=lambda n: statistics.mean(per[n])) == order[-1][0], "the block run last had the smallest leak")
+first3 = [n for n, _ in order[:3]]
+for n, st in zip(first3, ("0.41%", "0.66%", "0.93%")):
+    check("  median drop, block %d (%d challenges)" % (first3.index(n) + 1, n), statistics.median(per[n]), st, 0.005, "%.4f")
+check_true("  in medians the first three blocks ran in increasing order of leak",
+           statistics.median(per[first3[0]]) < statistics.median(per[first3[1]]) < statistics.median(per[first3[2]]),
+           "increasing in medians")
+check_true("    (in means they did not)",
+           not (statistics.mean(per[first3[0]]) < statistics.mean(per[first3[1]]) < statistics.mean(per[first3[2]])),
+           "not increasing in means")
 check("separate process's reaction to the flag, lowest arm mean, ms", min(lat_by_arm.values()), "8.0", 0.05, "%.2f")
 check("separate process's reaction to the flag, highest arm mean, ms", max(lat_by_arm.values()), "10.3", 0.05, "%.2f")
 check("  single challenges, shortest reaction, ms", min(all_lat), "0.5", 0.05, "%.3f")
@@ -427,10 +458,15 @@ check_true("flag rule (reference more than 2% from the median reference) flags o
 check("  the flagged repeat's reference, 1e12/s", refm[0], "457.1", 0.05, "%.2f")
 check("  the median reference, 1e12/s", med, "434.4", 0.05, "%.2f")
 check("  the flagged repeat's drop", per[15][0], "4.10%", 0.005)
+# Sensitivity only: the report keeps every repeat and no longer states the figure with this one left out
+# (since 2026-10-10). Printed, not asserted against the report.
 kept = [d for i, d in enumerate(per[15]) if i not in flagged]
 m, se3 = statistics.mean(kept), 3 * statistics.stdev(kept) / math.sqrt(len(kept))
-check("15 challenges with the flagged repeat excluded: mean", m, "0.45%", 0.005)
-check_true("  detected (mean > 3 SE = %.3f)" % se3, m > se3, "detected")
+print("  (not in the report) 15 challenges without the flagged repeat: mean %.4f, 3 SE %.3f, mean > 3 SE: %s"
+      % (m, se3, m > se3))
+check_true("  the first three blocks' means increase once that repeat is left out (so only it breaks the order)",
+           m < statistics.mean(per[first3[1]]) < statistics.mean(per[first3[2]]) and first3[0] == 15,
+           "only because of the 4.10% repeat")
 rest = statistics.median(per[15][1:])
 check("  the arm's own leak, median of the other five", rest, "0.4%", 0.05)
 check("  so the 4.10% holds this many points of device state", per[15][0] - rest, "3.7", 0.05, "%.2f")

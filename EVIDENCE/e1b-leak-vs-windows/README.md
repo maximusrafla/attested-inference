@@ -17,7 +17,7 @@ establish or kill it: at a FIXED verifier duty cycle, the leak should rise as ch
 numerous if it is a per-transition cost, and stay flat if it was noise. At a fixed duty the count and the
 length of the challenges move together, so this design does not separate the two.
 
-## The answer: the leak rises as challenges get shorter and more numerous
+## The answer: in this session the leak was larger when challenges were shorter and more numerous
 
 Same total challenge time in every arm (25 percent of a 60 second run, fifteen seconds), six independent
 reference/contended pairs per arm, no drain gap, decision rule on the across-repeat spread:
@@ -38,9 +38,12 @@ session, a cold, boosted device). With all six repeats the arm reads 1.06 percen
 not called by the mean, though all six repeats are positive (a sign test at 1 in 64), and the means are not
 monotone. A straight line through all 24 repeats has a slope of +0.0105 percent per window with a standard error
 of 0.0078 (p 0.20), held down by the one repeat at 4.10 percent; through the per-arm medians (0.09 / 0.41 / 0.66
-/ 0.93, monotone) it is +0.0145 per window, bootstrap standard error 0.0045. Tests that need no exclusion
-establish the rise: Spearman's rank correlation across all repeats is 0.83 (permutation p below 1e-5) and the Theil-Sen
-slope is 0.016 percent per window. The detections at 30 and 60 windows and the three arms with no flagged repeat
+/ 0.93, monotone) it is +0.0145 per window, bootstrap standard error 0.0045. Tests less sensitive to the
+flagged repeat find the rise: Spearman's rank correlation across all repeats is 0.83 (permutation p below 1e-5) and the Theil-Sen
+slope is 0.016 percent per window. The four arms ran in blocks, in the order 15, 30, 60 and 5 windows (`e1b_run.sh`
+line 15), so the permutation test's exchangeability is not guaranteed and a drift during the session is not
+excluded; in medians the first three blocks ran in increasing order of leak, so only the block run last argues
+against a drift in one direction. The detections at 30 and 60 windows and the three arms with no flagged repeat
 (slope +0.0160) do not depend on the exclusion either. `ANALYSIS.txt` prints four fits; the line it labels as
 through all repeats is a fit through the four per-arm means (standard error 0.0108), not through the 24
 repeats.

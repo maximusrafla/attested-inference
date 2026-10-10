@@ -29,3 +29,11 @@ same commands gave byte-identical results except for the detail text of check 1;
 ## Consequence for future runs
 
 Archive NVIDIA's key set (with its `x5c` chains) and MAA's key set at verification time, beside each bundle.
+Each of the 76 keys in `nvidia-nras-jwks-2026-10-07.json` carries an `x5c` of two certificates: one for the key
+itself, valid for 48 hours, and "NVIDIA Attestation Service GPU Intermediate 004" (RSA 2048, valid 2025-12-08 to
+2029-12-08, issued by "NVIDIA Attestation Service CA 001", which the set does not include). All 76 key
+certificates hold their key and verify under the intermediate (checked 2026-10-10). So an archived key can be
+checked against NVIDIA's certificate authority rather than taken on the archiver's word, by a verifier that holds
+that authority's certificate and accepts a key certificate that has since expired; `verify_completeness.py`
+fetches NVIDIA's current set and checks neither an archived set nor the chain. The tokens themselves carry no
+chain (their headers are `alg` and `kid`).
