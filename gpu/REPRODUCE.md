@@ -3,8 +3,8 @@
 The claim this file backs is measured feasibility: this was assembled and run today, cheaply, and a third party
 can rerun it. It is NOT an institutional deployability claim (retired). That claim is worth
 nothing if only we can run it, so every headline result below has a command, an expected output, a
-cost and a runtime. The original runs, false starts included, took **about 8.5 GPU-hours, roughly $60 to $80**
-(`../EVIDENCE/RUN-LOG.md`; one August session is not itemized).
+cost and a runtime. The original runs, false starts included, took **about 8.5 GPU-hours, roughly $60 to $76** in the sessions
+`../EVIDENCE/RUN-LOG.md` itemizes (one August session is not, so the full total is higher).
 
 Prerequisites: an Azure subscription with `StandardNCCads2023Family` quota (40 vCPUs, eastus2; the
 portal item is "Standard NCCads2023 Family vCPUs", approval can take 48 hours), the Azure CLI logged
@@ -113,7 +113,7 @@ non-adaptive arm on 2026-09-03 with `--duties 0.05,0.10,0.15,0.20,0.30 --modes n
 (`../EVIDENCE/e1v2-adaptive-adversary/BOUND-nonadaptive.json`), the adaptive arm the same day as in section 9
 (`BOUND-adaptive.json`, plus the earlier version's `../EVIDENCE/e1-adaptive-adversary/A34-bound.json`), and the
 low shares on 2026-09-04 with `../EVIDENCE/e1c-lowload-bound/e1c_run.sh` (six pairs at knobs 0.01 to 0.10).
-`occupancy_stats.py` recomputes every measured occupancy figure in the report's Section 5.5, Table 2 and
+`occupancy_stats.py` recomputes every measured occupancy figure in the report's Section 5.6, Table 2 and
 Appendix D, offline, from those files and the other retained occupancy evidence (the duty sweep, the leak
 experiment, the July bracket), and asserts each against the report
 (`../EVIDENCE/occupancy-reanalysis-2026-10-09/OUTPUT.txt`). It checks protocol settings against the parameters

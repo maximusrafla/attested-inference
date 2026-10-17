@@ -1,4 +1,4 @@
-"""Every measured occupancy figure in the report's Section 5.5, Table 2 and Appendix D, recomputed from the
+"""Every measured occupancy figure in the report's Section 5.6, Table 2 and Appendix D, recomputed from the
 retained evidence and asserted against the figure the report states.
 
 Run from anywhere:  python poc/gpu/occupancy_stats.py
@@ -179,6 +179,10 @@ for row in a1["rows"]:
     assert abs(drop - row["drop_pct"]) < 1e-9 and len(counters) == len(row["ratios"]) == 4
     sep.append((share, drop))
 sep.sort()
+# Pairs per point, as Table 2 states them (meaning check of 2026-10-14): four on 2026-09-03, six on 2026-09-04 (section 0).
+check("pairs per setting, 2026-09-03 same-process points, smallest", min(len(r["device_share_per_pair"]) for r in na["modes"]["nonadaptive"]["duty_response"]), "4", 0, "%d")
+check("pairs per setting, 2026-09-03 same-process points, largest", max(len(r["device_share_per_pair"]) for r in na["modes"]["nonadaptive"]["duty_response"]), "4", 0, "%d")
+check("pairs per point, 2026-09-03 separate-process sweep", a1["pairs_per_duty"], "4", 0, "%d")
 print("  same process, 2026-09-03 (summary data): " + ", ".join("%.2f%% -> %.2f%%" % p for p in v2))
 print("  same process, 2026-09-04 (summary data): " + ", ".join("%.2f%% -> %.2f%%" % p for p in e1c))
 print("  separate process, 2026-09-03 (pairs kept): " + ", ".join("%.2f%% -> %.2f%%" % p for p in sep))
@@ -407,6 +411,7 @@ for name, f, sh, dr in (("positive control, small", "B4-poscontrol-small.json", 
     a = load(E1V2 / f)["points"][0]["aggregate"]
     check("%s: share of the device" % name, 100 * a["hidden_device_share_mean"], sh, 0.005, "%.3f")
     check("%s: mean drop" % name, a["in_window_drop_pct_mean"], dr, 0.005, "%.3f")
+    check("%s: repeats" % name, a["n_repeats"], "3", 0, "%d")
     check_true("%s: detected" % name, a["detected_across_repeats"], "detected")
 
 # ---------------------------------------------------------------- 6. leak against challenge length (E1b)
@@ -448,7 +453,7 @@ check("separate process's reaction to the flag, lowest arm mean, ms", min(lat_by
 check("separate process's reaction to the flag, highest arm mean, ms", max(lat_by_arm.values()), "10.3", 0.05, "%.2f")
 check("  single challenges, shortest reaction, ms", min(all_lat), "0.5", 0.05, "%.3f")
 check("  single challenges, longest reaction, ms", max(all_lat), "70.5", 0.05, "%.3f")
-check("  the same, as Section 5.5 rounds it, ms", max(all_lat), "71", 0.5, "%.3f")
+check("  the same, as Section 5.6 rounds it, ms", max(all_lat), "71", 0.5, "%.3f")
 
 reps15 = e1b[15]["points"][0]["repeats"]
 refm = [statistics.mean(r["reference"]["in_window_tflops"]) for r in reps15]

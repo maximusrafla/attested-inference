@@ -5,9 +5,8 @@ company's weights: **is the code running on these servers the code that was decl
 
 Everything here ran on real hardware, rented and then destroyed: Azure SEV-SNP confidential VMs, one Intel
 TDX VM, and one NVIDIA H100 in confidential-computing mode. Sessions ran between late July and mid-September
-2026, plus one CPU-only confidential VM on 2026-10-07. Total rented GPU time was about 8.5 GPU-hours, roughly
-$60 to $80, itemized session by session in
-`EVIDENCE/RUN-LOG.md` (one August session is not itemized, so the total is approximate).
+2026, plus one CPU-only confidential VM on 2026-10-07. Rented GPU time in the sessions `EVIDENCE/RUN-LOG.md` itemizes was about 8.5 GPU-hours, roughly
+$60 to $76; one August session is not itemized, so the full total is higher.
 
 ## What this demonstrates
 

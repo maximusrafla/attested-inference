@@ -44,6 +44,9 @@
   root-mean-square of the 20 pairs about zero, offsets included    0.0420   (report: 0.042%)
 
 2. CONSTANT-RATE HIDDEN WORK AGAINST THE SAME-INPUT SPREAD
+  pairs per setting, 2026-09-03 same-process points, smallest      4   (report: 4)
+  pairs per setting, 2026-09-03 same-process points, largest       4   (report: 4)
+  pairs per point, 2026-09-03 separate-process sweep               4   (report: 4)
   same process, 2026-09-03 (summary data): 4.33% -> 4.50%, 8.27% -> 8.52%, 11.93% -> 12.27%, 15.29% -> 15.74%, 21.21% -> 21.94%
   same process, 2026-09-04 (summary data): 0.85% -> 0.92%, 1.69% -> 1.80%, 2.53% -> 2.72%, 4.14% -> 4.46%, 7.93% -> 8.42%
   separate process, 2026-09-03 (pairs kept): 1.08% -> 2.04%, 2.96% -> 3.79%, 6.17% -> 6.38%, 15.28% -> 13.90%, 31.63% -> 27.37%
@@ -193,9 +196,11 @@
     at least one of all six clean points crosses, as 1 in N        3.93   (report: 4)
   positive control, small: share of the device                     3.970   (report: 3.97)
   positive control, small: mean drop                               4.469   (report: 4.47)
+  positive control, small: repeats                                 3   (report: 3)
   positive control, small: detected                                True   (report: detected)
   positive control, large: share of the device                     49.306   (report: 49.31)
   positive control, large: mean drop                               54.241   (report: 54.24)
+  positive control, large: repeats                                 3   (report: 3)
   positive control, large: detected                                True   (report: detected)
 
 6. LEAK AGAINST CHALLENGE LENGTH (E1b), every repeat and window retained
@@ -226,7 +231,7 @@
   separate process's reaction to the flag, highest arm mean, ms    10.26   (report: 10.3)
     single challenges, shortest reaction, ms                       0.465   (report: 0.5)
     single challenges, longest reaction, ms                        70.506   (report: 70.5)
-    the same, as Section 5.5 rounds it, ms                         70.506   (report: 71)
+    the same, as Section 5.6 rounds it, ms                         70.506   (report: 71)
   flag rule (reference more than 2% from the median reference) flags one repeat True   (report: one repeat)
     the flagged repeat's reference, 1e12/s                         457.11   (report: 457.1)
     the median reference, 1e12/s                                   434.42   (report: 434.4)
@@ -267,4 +272,4 @@
   work over the bracket as % of the single ceiling run             84.73   (report: 84.7%)
   the machine's own timing, same ratio                             88.09   (report: 88.1%)
 
-235 figures asserted against the report.
+240 figures asserted against the report.
