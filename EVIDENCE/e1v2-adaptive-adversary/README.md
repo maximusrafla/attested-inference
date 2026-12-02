@@ -1,4 +1,4 @@
-# E1 v2: the occupancy check, measured after an internal review
+# E1 v2: the GPU contention test, measured after an internal review
 
 One session on 2026-09-03, one NVIDIA H100 NVL inside an AMD SEV-SNP confidential virtual machine.
 **1.82 GPU-hours, $12.70 to $16.04.** The protocol changes were written before the rerun.
@@ -12,7 +12,7 @@ stamped with which ones and why. Read it only alongside that stamp.
 
 ## The headline, which is not about the adaptive adversary at all
 
-The project had been reporting the occupancy check's width in units of the sweep's own duty knob while
+The project had been reporting the GPU contention test's width in units of the sweep's own duty knob while
 labelling it "percent of device capacity". Measured against a solo calibration retained with the run:
 
 ```

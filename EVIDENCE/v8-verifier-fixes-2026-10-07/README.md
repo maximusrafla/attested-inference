@@ -10,7 +10,7 @@ neither fix changes any reported result.
 The verifier replays only entries tagged PCR 10 against the quote, but the verdict counted every entry in
 the replayed prefix, whatever register it named. An entry tagged with another register is covered by no
 signature, yet it could supply the declared weight or configuration digest. The fix: an entry in the window
-on any register other than PCR 10 is not judged and rejects the receipt (`unquoted_entry`). The policy
+on any register other than PCR 10 is not judged and rejects the evidence (`unquoted_entry`). The policy
 extends PCR 10 only, so a genuine log never holds one; none of the retained logs does.
 
 `build_pcr11_case.py` builds the case from run 3's accept bundle: a declaration whose weight digest never
@@ -21,8 +21,8 @@ appears in the log, plus one PCR 11 entry naming that digest. The replayed PCR 1
 | before the fix | **accept** | True (from the PCR 11 entry) | `pcr11-weights-entry-prefix-verifier.txt` |
 | current | reject, `unquoted_entry` and `payload_identity` | False | `pcr11-weights-entry-current-verifier.txt` |
 
-The disclosure-agreement check fails in both runs only because the builder leaves run 3's disclosure as it
-was; an operator writes the disclosure before requesting the tokens, so in a real forgery it would agree.
+The disclosure-agreement check fails in both runs only because the builder leaves run 3's claims file as it
+was; an operator writes the claims file before requesting the tokens, so in a real forgery it would agree.
 NVIDIA's token fails its signature in both, because NVIDIA no longer publishes the key (`../reverify-2026-10-07/`).
 
 ## 2. A GPU bundle without its NVIDIA token passed

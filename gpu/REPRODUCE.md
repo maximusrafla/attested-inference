@@ -23,7 +23,7 @@ Two notes before anything below is trusted:
 ## 1. The attested boundary reaches the accelerator
 
 Claim: three attestations (MAA for the SEV-SNP VM, the vTPM quote, NVIDIA's GPU token) bound to one
-disclosure, verified off-machine. The vTPM is Microsoft software inside the SEV-SNP boundary, so these are
+claims file, verified off-machine. The vTPM is Microsoft software inside the SEV-SNP boundary, so these are
 not three independent hardware roots, and the GPU token is bound by its nonce only.
 
 ```powershell
@@ -43,15 +43,15 @@ The wrapper judges every case against `CCV_APPROVED` and refuses to run without 
 sets are captured on the machine under test, so the step above stands in for the regulator taking its own copy at
 approval time; the wrapper also pulls the operator's copy at verification time and prints any file that differs.
 **Expect:** `24/24 checks passed` per case, with the expected verdict, and a `NO FRESHNESS` line per case: the
-ceremony generates each challenge on the machine, so the quote proves nothing about when it was made. Put the
+attestation procedure generates each challenge on the machine, so the quote proves nothing about when it was made. Put the
 regulator's own challenges in a folder, one `<case>.txt` each, and pass it as `CCV_CHALLENGES` to verify against
-those instead; the ceremony as built does not take a challenge from outside.
+those instead; the attestation procedure as built does not take a challenge from outside.
 Verify while the tokens are fresh: the platform token lasts eight hours and the GPU token one. On archived
 bundles add `--allow-expired-tokens`, which checks the signatures but not the expiry. Run 3's six archived
 bundles then give **20/21** each, not 24/24: NVIDIA no longer publishes the key that signed their GPU tokens, so
 that check fails and the three GPU checks after it do not run (`../EVIDENCE/reverify-2026-10-07/`).
 
-The ceremony changed on 2026-09-14 and older bundles fail against the current verifier, correctly: it now
+The attestation procedure changed on 2026-09-14 and older bundles fail against the current verifier, correctly: it now
 requires the quote to be signed by the vTPM's own attestation key (the one the platform token names as
 `HCLAkPub`), the quote to cover PCRs 0 to 10 with the platform-attested boot registers and the regulator's
 reference values, the log's `boot_aggregate` to equal sha256 over the quoted PCRs 0 to 9, and the verdict to
@@ -70,7 +70,7 @@ python prior-verifiers/before-binding-fix/verify_completeness.py --disclosure /t
 the quote covers PCR 10 alone, nothing ties its key to hardware (no platform token), the log's `boot_aggregate`
 cannot be checked, the verifier's own verdict over the July log is reject, and the two GPU checks fail, since
 the bundle carries no NVIDIA token and the GPU checks are required unless `--cpu-only` is passed. The retained forged bundle, `../EVIDENCE/binding-fix-2026-09-14/forged-undeclared-exec/`, reruns
-the same way against the July approved sets in `gpuout/collect/approved/` (`prior-verifiers/README.md`).
+the same way against the July reference values in `gpuout/collect/approved/` (`prior-verifiers/README.md`).
 
 ## 2. The six cases in one boot
 
@@ -86,14 +86,14 @@ ssh ... 'cd ~/t1/bin && CCV_GPU=1 CCV_VENV=$HOME/venv CCV_CASES="undeclared-gpu 
 | declared stack only | accept | 1315 / 0 |
 | declared weight file, one bit flipped | reject `undeclared_measurement` | 1316 / 1 |
 | configuration changed | reject `undeclared_measurement` | 1317 / 2 |
-| undeclared code imported as data by the serving account | reject `undeclared_measurement` | 1318 / 3 |
+| undeclared code imported as data by the service account | reject `undeclared_measurement` | 1318 / 3 |
 | undeclared script executed alongside | reject `undeclared_measurement` | 1319 / 4 |
 
 Window sizes depend on the image and the provider's agents; the verdicts and the one-entry-per-reject
 pattern should reproduce. Under the read rule a changed weight or configuration file surfaces as an
 undeclared digest, so every reject fires the same reason.
 
-## 3. The occupancy response and the clean spread
+## 3. The contention test's response and the clean spread
 
 Claim: in steady state, constant-rate hidden work at every share measured slows the probe by far more than
 the spread of same-input clean pairs; no detection threshold is established.
@@ -113,8 +113,8 @@ non-adaptive arm on 2026-09-03 with `--duties 0.05,0.10,0.15,0.20,0.30 --modes n
 (`../EVIDENCE/e1v2-adaptive-adversary/BOUND-nonadaptive.json`), the adaptive arm the same day as in section 9
 (`BOUND-adaptive.json`, plus the earlier version's `../EVIDENCE/e1-adaptive-adversary/A34-bound.json`), and the
 low shares on 2026-09-04 with `../EVIDENCE/e1c-lowload-bound/e1c_run.sh` (six pairs at knobs 0.01 to 0.10).
-`occupancy_stats.py` recomputes every measured occupancy figure in the report's Section 5.6, Table 2 and
-Appendix D, offline, from those files and the other retained occupancy evidence (the duty sweep, the leak
+`occupancy_stats.py` recomputes every measured contention-test figure in the report's Section 5.6, Table 2 and
+Appendix D, offline, from those files and the other retained contention-test evidence (the duty sweep, the leak
 experiment, the July bracket), and asserts each against the report
 (`../EVIDENCE/occupancy-reanalysis-2026-10-09/OUTPUT.txt`). It checks protocol settings against the parameters
 each file records; the input seeds are set in the harness code, and statements the report labels argued are
@@ -173,10 +173,10 @@ python prior-verifiers/before-binding-fix/verify_completeness.py --disclosure $d
  --declaration $d/declaration.json --baseline $d/baseline.json
 ```
 **Expect:** 10/10. That shows only that the bundle is consistent with itself: this verifier takes the verdict
-from the disclosure and accepts the software-key forgery in section 1.
+from the claims file and accepts the software-key forgery in section 1.
 
 Note what is deliberately absent: the raw workload output is not retained. The counter lives on the
-operator's side of the boundary, which the disclosure discipline never transmits, so only the single
+operator's side of the boundary, which the rule on what leaves the machine never transmits, so only the single
 integer needed to check the arithmetic was extracted. That is a researcher-side measurement, not
 something a regulator would receive.
 
@@ -195,7 +195,7 @@ range, and about twice what it takes at the very bottom. **~15 min, ~$2.**
 The `--duty` setting is not the share of the device. **The script paces on measured device time** and
 reports `device_share_taken`, which is the figure to quote. Pacing on wall time does not work, because
 matmul submission is asynchronous, about 10 microseconds against about 2 ms to execute a matmul, so a
-wall-time slice queues far more device work than it is long. The archived `contention_v1_ARCHIVED.py`,
+wall-time slice queues far more device work than it is long. The archived `archive/contention_v1_ARCHIVED.py`,
 run in place of `contention.py` with `--queue-depth 0 --no-ready-wait`, reproduces the July wall-time
 pacing (35.5 / 44.3 / 49.8 percent drops on 2026-09-03); the changelog in `README.md` records that history.
 
@@ -224,7 +224,7 @@ ssh ... 'cd ~/t1/bin && ./tier1.sh run probe-base && python3 adversarial.py \
  --quote ~/t1/out/probe-base/quote.msg --out ~/adversarial.json'
 ```
 **Expect:** caught, NOT caught, caught, caught, caught, in that order (trim log, anonymous-memory
-JIT, memfd exec, post-approval edit, other user), with the July ceremony's quote over PCR 10 alone. Against a
+JIT, memfd exec, post-approval edit, other user), with the July version's quote over PCR 10 alone. Against a
 current quote over PCRs 0 to 10 the trim probe returns an error ("stale quote") because it assumes a PCR-10-only
 digest; the other four give the same answers (`../EVIDENCE/binding-fix-2026-09-14/h100-run3/adversarial.json`).
 **~5 min, under $1 on the CPU box.**
@@ -241,9 +241,9 @@ of a 96 or 768 budget, greedy verdicts flipping on prompt content and not on bud
 rates of 0.2 to 0.4 on attack A, and 0.0 on the clean fixture in every cell. **~10 min, ~$1.**
 
 
-## 9. The occupancy check against an operator that reacts
+## 9. The GPU contention test against an operator that reacts
 
-Claim: the occupancy check does not survive an operator that pauses its undeclared work while a
+Claim: the GPU contention test does not survive an operator that pauses its undeclared work while a
 challenge is in flight, and what unpredictable challenge timing buys instead is a throughput tax
 equal to the verifier's duty cycle.
 
@@ -325,7 +325,7 @@ $0.15.**
 
 ## 11. The raw SEV-SNP report, checked against AMD without MAA
 
-No rental needed: every bundle archives the raw report (`hcl-report.bin`) and the quote key (`ak.pub.pem`).
+No rental needed: every bundle archives the raw report (`hcl-report.bin`) and the attestation key (`ak.pub.pem`).
 
 ```bash
 python verify_snp_report.py --hcl-report <bundle>/hcl-report.bin --ak-pub <bundle>/ak.pub.pem \
@@ -347,7 +347,7 @@ Stated so nobody assumes otherwise:
 - **The Azure security-agent behaviour**, which depends on the image Azure ships on the
  day and may change without notice.
 - **The NRAS attestation path**, if NVIDIA retires the Python SDK as scheduled on 2026-09-15. NVIDIA names
- its C++ attestation SDK as the successor, and the disclosure format does not change.
+ its C++ attestation SDK as the successor, and the claims-file format does not change.
 - **Re-verifying archived GPU tokens.** NVIDIA rotates its NRAS signing keys within days and drops the old
  ones, so no archived NVIDIA token from these runs re-verifies (`../EVIDENCE/reverify-2026-10-07/`).
  `verify_all.sh` now archives NVIDIA's and MAA's key sets at verification time.

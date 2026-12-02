@@ -4,13 +4,13 @@ One run on Google Cloud: an N2D SEV-SNP VM and a C3 TDX VM, each on Google's Ubu
 (`ubuntu-2404-noble-amd64-v20260918`, kernel `7.0.0-1011-gcp`). The question was narrow: on this image and kernel,
 when IMA measures an executable, which registers move? The vTPM's PCR 10, or also the registers the processor
 reports (the TDX RTMRs, the SEV-SNP attestation report)? And who certifies the vTPM's attestation key? The
-receipt was not ported to Google, and nothing here is verified by `verify_completeness.py`.
+evidence was not ported to Google, and nothing here is verified by `verify_completeness.py`.
 
 ## What was run
 
 `b12-guest.sh` ran once at boot as the startup script and wrote everything to the serial console (no SSH).
 It loaded the same IMA policy as our Azure runs (as text, after boot), copied `/usr/bin/true` with a unique
-trailer to `/root/b12/unapproved-b12` (a digest in no approved set), ran it, and snapshotted PCR 10 and the
+trailer to `/root/b12/unapproved-b12` (a digest not among the reference values), ran it, and snapshotted PCR 10 and the
 processor-reported state four times: at boot, after the policy load, just before the exec and just after it.
 The processor-reported state is the TDREPORT on TDX (from `/dev/tdx_guest`, with fixed report data) and the full
 signed SNP report on SEV-SNP (through configfs-tsm, with fixed report data). Machines: `c3-standard-4`
@@ -42,7 +42,7 @@ same issuer (`*/shielded-identity.json`).
   paravisor inside the SNP-attested boundary, whose key the platform token binds), nothing in this evidence ties
   the vTPM's key to the processor's report: the SNP report's REPORT_DATA was ours, and no field of either
   hardware report names the vTPM.
-- **Consequence for a receipt on Google:** the file-level record (PCR 10) is vouched for by Google's vTPM and
+- **Consequence for evidence on Google:** the file-level record (PCR 10) is vouched for by Google's vTPM and
   Google's certificate authority, not by the processor. A regulator who trusts the provider gets the same
   file-level guarantee; one who does not would need IMA anchored in a register the processor reports.
 

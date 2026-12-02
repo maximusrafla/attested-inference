@@ -369,7 +369,7 @@ def main():
             "figure: against an operator that pauses while the challenge is in flight there is no width, "
             "because nothing undeclared executes inside the window. "
         ),
-        "reproduce": "gpu/E1-RUNPLAN.md",
+        "reproduce": "gpu/archive/E1-RUNPLAN.md",
     }
     if args.env:
         summary["environment"] = json.loads(Path(args.env).read_text())

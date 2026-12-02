@@ -78,7 +78,7 @@ independent of duty. At W = 0.25
 s the leak was about 1 percent against a threshold of 0.2 percent; an operator that wanted to hide under it
 would need L below roughly 0.5 ms, and its own queue drain alone is several milliseconds here. This is the
 constant-duty form of the reaction bracket in the v2 results. It does NOT change the same-context conclusion: work
-inside the declared process's own context is still invisible to the occupancy check.
+inside the declared process's own context is still invisible to the GPU contention test.
 
 ## Files
 

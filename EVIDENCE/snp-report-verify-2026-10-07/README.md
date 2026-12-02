@@ -21,7 +21,7 @@ disallowed in the guest policy, and (optionally) MAA's token describes the same 
 - **Negative tests** (`negative/`), each rejecting for the stated reason:
   1. one bit flipped in the signed report (the measurement): the report signature fails;
   2. one byte changed in the runtime claims: `REPORT_DATA` no longer matches, and `HCLAkPub` cannot be read;
-  3. run 1's quote key against run 3's report: the `HCLAkPub` binding fails;
+  3. run 1's attestation key against run 3's report: the `HCLAkPub` binding fails;
   4. the other chip's VCEK: the chip-ID check and the signature fail;
   5. the debug bit set in the signed policy field: the signature fails and the policy check fails.
 - **The launch measurement is the same in all 14 reports**, across two rented machines and three boots:

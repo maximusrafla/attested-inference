@@ -1,4 +1,4 @@
-# Milestone 1: VM + verified attestation quote, emitting the regulator-facing disclosure
+# Milestone 1: VM + verified attestation quote, emitting the regulator-facing claims file
 
 The base rung of the build ladder. Done = one MAA-verified SEV-SNP attestation quote, end to end, no ML.
 
@@ -7,11 +7,11 @@ operator, and is not on the premises learns that the approved code, and no other
 hardware-verified isolation, while the operator's weights and customer data never leave the
 enclave. Everything later in the ladder (timing, re-execution, code review) hangs off this link.
 
-## The disclosure discipline (build requirement from M1 onward)
+## The rule on what leaves the machine (build requirement from M1 onward)
 
 The PoC's mechanics are setting-neutral: SEV-SNP attestation works the same anywhere. What makes
 it a demo of the *domestic scheme* rather than a generic TEE demo is what it emits and what it
-withholds. So every rung emits a disclosure carrying only:
+withholds. So every rung emits a claims file carrying only:
 
 | Field | Why the regulator gets it |
 |---|---|
@@ -24,7 +24,7 @@ withholds. So every rung emits a disclosure carrying only:
 Withheld, and never copied off the machine: `secret_input.json` (stands in for weights and
 customer data), the workload's output, and the commitment salt.
 
-The allowlist is enforced twice on purpose. `enclave_job.py` refuses to write a disclosure with
+The allowlist is enforced twice on purpose. `enclave_job.py` refuses to write a claims file with
 non-allowlisted fields, so a later edit cannot quietly widen it; `verify_token.py` enforces its
 own copy, because the regulator should not rely on the operator's enforcement.
 
@@ -49,10 +49,10 @@ CPU-first is the build order, not the scope; the GPU phase in `../gpu/` closes i
 | `workload.py` | the CVM | the declared program, trivial, reads the secret input |
 | `secret_input.json` | the CVM only | weights / customer-data stand-in, never leaves |
 | `enclave_job.py` | the CVM | hashes the code, runs it if approved, emits `disclosure.json` |
-| `attest.sh` | the CVM | requests an MAA token with nonce = sha256(disclosure) |
+| `attest.sh` | the CVM | requests an MAA token with nonce = sha256(claims file) |
 | `verify_token.py` | Windows (regulator) | 8 checks: hardware, binding, verdict, code match, minimality |
 
-The nonce binds the *disclosure*, not the run record, so the operator cannot attest one artifact
+The nonce binds the *claims file*, not the run record, so the operator cannot attest one artifact
 and hand over another.
 
 ## Runbook
@@ -91,16 +91,16 @@ az group delete --name ccverify-m1-rg --yes --no-wait
 ## Status: M1 COMPLETE (2026-07-26)
 
 - [x] build assets written
-- [x] disclosure path tested locally: accept on approved code, reject on an undeclared edit
+- [x] claims-file path tested locally: accept on approved code, reject on an undeclared edit
 - [x] `az login` + subscription confirmed (the subscription id is redacted here)
 - [x] VM provisioned: `Standard_DC2as_v5`, eastus, zone 2, ConfidentialVM + vTPM + secure boot
 - [x] attestation client built (azguestattestation1 1.1.2 + Microsoft sample AttestationClient, clean build)
-- [x] token obtained (7198 B) and bound to the disclosure (nonce = sha256(disclosure.json))
-- [x] **disclosure verified off-machine: 9/9 checks pass** on a real AMD Milan SEV-SNP report
+- [x] token obtained (7198 B) and bound to the claims file (nonce = sha256(disclosure.json))
+- [x] **claims file verified off-machine: 9/9 checks pass** on a real AMD Milan SEV-SNP report
 - [x] VM torn down (resource group deleted)
 
 Verified evidence: AMD SEV-SNP, chip family Milan, `x-ms-compliance-status=azure-compliant-cvm`,
-`is-debuggable=false`, launch measurement `5b0ce64a...`, nonce peels to the disclosure hash `64276bb5...`.
+`is-debuggable=false`, launch measurement `5b0ce64a...`, nonce peels to the claims-file hash `64276bb5...`.
 
 ## Integration friction log (what building surfaced that desk research does not)
 

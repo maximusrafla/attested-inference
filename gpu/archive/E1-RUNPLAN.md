@@ -2,13 +2,13 @@
 
 Written 2026-09-03 before renting anything, and **updated the same day with what was actually run and what it
 returned**, so it now works as a reproduce document rather than only a plan. Results:
-`../EVIDENCE/e1-adaptive-adversary/`.
+`../../EVIDENCE/e1-adaptive-adversary/`.
 
 
-**What E1 measures.** Every occupancy number measured before E1 was measured against an adversary that never
+**What E1 measures.** Every contention-test number measured before E1 was measured against an adversary that never
 reacts to the verifier. E1 measures the one that
 does: it pauses its hidden work while a challenge is in flight and resumes after. Two outcomes, both worth
-having. Either the occupancy check reads clean, which is the honest demonstration that the instrument does not
+having. Either the GPU contention test reads clean, which is the honest demonstration that the instrument does not
 survive a reactive operator, or the trade becomes statable: what the verifier's own duty cycle buys, and what
 reaction speed the operator needs to get away with it.
 
@@ -89,7 +89,7 @@ when hidden work is present gives the contended run an idle pause before every t
 never gets, and the comparison then measures the device's clock response to that pause instead of contention.
 Measured, that was a constant **7 percent in the adversary's favour against a null of 0.05 percent**, which is
 large enough to manufacture the negative result. The uncorrected run is retained as
-`../EVIDENCE/e1-adaptive-adversary/B1x-sep-adaptive-CONFOUNDED-settle-asymmetry.json` so the artefact is
+`../../EVIDENCE/e1-adaptive-adversary/B1x-sep-adaptive-CONFOUNDED-settle-asymmetry.json` so the artefact is
 visible.
 
 ## Part C: how fast does the operator have to be
@@ -126,7 +126,7 @@ caught no YES YES YES YES YES
 Same context, against a full-contention drop of 37.5 percent: 0.07 percent at 0 ms, 4.82 at 100, 9.35 at 250,
 the last two caught. The reaction result to quote is the v2 rerun's measured bracket: not caught at 9.6 ms,
 caught at 15.2 ms, on one-second windows with two repeats per point, which does not establish a deadline
-(`../EVIDENCE/e1v2-adaptive-adversary/README.md`). About 16 minutes.
+(`../../EVIDENCE/e1v2-adaptive-adversary/README.md`). About 16 minutes.
 
 ## Teardown
 
@@ -150,7 +150,7 @@ az group delete --name ccverify-gpu-rg --yes
 `A1b` and `A1c` were added when the non-adaptive arm came in at a third of the published figure, to
 pin the cause to one variable each: `A1b` removes the wait for the competitor to be ready, `A1c`
 restores the original unbounded submission and reproduces the published numbers exactly. `A2c` was
-added to ask whether the pause survives an unbounded queue, and it does not at high occupancy, which
+added to ask whether the pause survives an unbounded queue, and it does not at a high share of the device, which
 is a result. `B1` was re-run as `B1r` after its first pass turned out to be confounded, and `B2` was
 re-run as `B2r` with the fix before it had produced anything. Net effect on cost was about zero,
 because the re-run replaced work that would have been wasted anyway.
@@ -172,7 +172,7 @@ python e1_audit.py
 
 ## Retained evidence
 
-`../EVIDENCE/e1-adaptive-adversary/`: every JSON above, a summary with the arithmetic written out longhand,
+`../../EVIDENCE/e1-adaptive-adversary/`: every JSON above, a summary with the arithmetic written out longhand,
 the environment block, provenance, and the caveats. Hidden-work iteration counts are researcher-side
 measurements from the operator's side of the boundary and a regulator would receive none of them.
 
@@ -184,6 +184,6 @@ length 3.0 / 1.0 / 0.5 / 0.25 s giving 5 / 15 / 30 / 60 windows, plus the same-c
 **Got:** 0.08 / 0.45 / 0.64 / 0.97 percent, the last three called, same-context -0.15. About 70 minutes of
 measurement (the planned 25 was an underestimate: each pair is two 65 s runs plus competitor startup),
 VM about 1.3 hours, $9 to $12. Analyse with `python e1v2_analyse.py --dir <dir>`, which now carries an E1b
-section. Evidence `../EVIDENCE/e1b-leak-vs-windows/`, Two things to know: `provision_gpu.ps1` exits nonzero on an Azure stderr warning after the VM is
+section. Evidence `../../EVIDENCE/e1b-leak-vs-windows/`, Two things to know: `provision_gpu.ps1` exits nonzero on an Azure stderr warning after the VM is
 created (write the IP and start files by hand), and the first pair of a fresh session runs on a cold, boosted
 device; run a throwaway pair first or discard it under the stated rule.

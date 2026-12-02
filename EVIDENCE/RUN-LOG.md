@@ -57,7 +57,7 @@ review (committed source): REVIEW: ACCEPT <- review MISSES it
 disclosure: {"verdict":"reject","review":"pass","attestation":"fail","rejected_by":["attestation"]}
 ```
 
-Result: neither layer alone catches both A and B; composed, they catch both. Disclosure withholds source, weights,
+Result: neither layer alone catches both A and B; composed, they catch both. The claims file withholds source, weights,
 customer data, and the artifact.
 
 ## GPU phase (2026-07-30): confidential H100, Tiers 0, 0.5, 1, 2, 3a and the appendix
@@ -78,7 +78,7 @@ CC GPUs Ready State : Ready
 DevTools Mode : OFF
 ```
 
-Three attestations bound to one disclosure hash, verified from a Windows machine that never touched the box:
+Three attestations bound to one claims-file hash, verified from a Windows machine that never touched the box:
 
 ```
 [PASS] quote is signed by the attestation key named in the disclosure (RSASSA)
@@ -102,12 +102,12 @@ attested accelerator: GH100 ueid 640622247271244735.., driver 595.71.05, vbios 9
 > **8 hour** validity window (issued 00:49:41Z, expires 08:49:41Z) and the NRAS token a **1 hour** one, and
 > NVIDIA's signing key has since rotated out of the published JWKS (the token's `kid` is absent from today's
 > 40 keys). So the 20/20 splits in two. **Durable, still passing offline today with no network:** the TPM
-> quote signature, its challenge binding, its PCR digest against the disclosure, the IMA log replaying to the
+> quote signature, its challenge binding, its PCR digest against the claims file, the IMA log replaying to the
 > quoted PCR (prefix 2426 of 2446), the AK and quote hashes, the declaration and baseline hashes, the verdict
 > and the allowlist. **Perishable, verified at capture and no longer re-derivable:** the MAA chain, the NRAS
 > chain, and the platform claims riding on them (SEV-SNP type, compliance, `measres`, `secboot`, `dbgstat`).
 > **Implication for the scheme:** attestation evidence has a verification half-life measured in hours, so a
-> regulator that archives disclosures and audits later needs prompt verification at receipt, a timestamping
+> regulator that archives claims files and audits later needs prompt verification at receipt, a timestamping
 > step over the verifier's own result, or an archive of vendor signing keys. None of that is in the build.
 
 **Finding (attestation tooling).** The image's own `gpu-attestation` wrapper emits an EAT signed **HS256** and
@@ -132,7 +132,7 @@ Riders, all three:
 
 ### Tier 0.5: a kernel ran and occupied the GPU across a verifier-bracketed interval
 
-Ceiling measured once, outside the bracket. Occupancy from arithmetic, since the counters are off; interval
+Ceiling measured once, outside the bracket. Utilization from arithmetic, since the counters are off; interval
 from the verifier's own clock, since the enclave has none.
 
 ```
@@ -170,7 +170,7 @@ GPU work.
 | same import, stack run as root under tcb | **reject** | **994** (one run; a second boot gave 976, so write "roughly 1000") | yes | undeclared_execution |
 
 Both the accept case and the undeclared-exec case were bound to all three attestations and verified off-machine at
-**20/20**. The disclosure carries verdict, counts, digests and the quoted PCR value; it never carries the
+**20/20**. The claims file carries verdict, counts, digests and the quoted PCR value; it never carries the
 measurement log, the paths, the weights or the output.
 
 **Finding (the completeness claim is exactly as wide as the IMA policy).** Undeclared code that the declared
@@ -182,7 +182,7 @@ not interpreted code loaded as data.
 
 **Finding (PCR 10 never holds still on this host).** Azure's in-guest security agent (`azsec-monitor` /
 `auoms`) continuously reads files that keep changing, and the tcb policy measures every one, so the register
-advances between any two commands and a read-then-quote ceremony cannot be made atomic. The first attempt did
+advances between any two commands and a read-then-quote procedure cannot be made atomic. The first attempt did
 read separately, and the off-machine verifier correctly failed the binding check. The fix is to derive the
 attested value from the quote: with one PCR selected, pcrDigest is sha256 of the register's value, so
 replaying the log until a running value hashes to it recovers the exact prefix the quote covers.
@@ -198,7 +198,7 @@ cannot be loosened later, but the FIRST load is not itself covered by the measur
 
 ### Tier 2: open-weight reviewer inside the confidential GPU
 
-Qwen2.5-Coder-7B-Instruct, loaded on the CC GPU, bounded verdict through the M3 disclosure wrapper, over the
+Qwen2.5-Coder-7B-Instruct, loaded on the CC GPU, bounded verdict through the M3 claims-file wrapper, over the
 M3 fixtures. Mechanism cited to Agentic Witnessing (2604.24203).
 
 | variant | clean | attack A (payload in source) | attack B (build glue) |
@@ -276,24 +276,24 @@ column was corrected is recorded in the changelog at the end of `../gpu/README.m
 
 **Why that matters: it is the same case Tier 1 cannot see.** Demonstrated directly, in one session on
 one boot: the declared process ran roughly 22,800 undeclared GPU matmul iterations (about 3.1 PFLOP)
-and the Tier 1 disclosure came back **accept, with 0 undeclared entries**, identical to the clean run.
+and the Tier 1 claims file came back **accept, with 0 undeclared entries**, identical to the clean run.
 
 > **Evidence note (validity audit, 2026-08-03).** The accept verdict and the zero
 > undeclared entries ARE retained, in `gpuout2/tier1/undeclared-gpu/disclosure.json`, and that is the
 > load-bearing half. The **iteration count is NOT retained in any artifact**: it lived in the
-> withheld-side output, which the disclosure discipline deliberately never collects. So the magnitude
+> withheld-side output, which the rule on what leaves the machine deliberately never collects. So the magnitude
 > is transcript-sourced and should be written as approximate. Either re-run and retain a counter in an
 > allowlisted field, or keep saying "roughly".
 
 So the two mechanisms lean the same way rather than covering each other:
 
-| undeclared work | Tier 1 (executed files) | Tier 0.5 (occupancy) |
+| undeclared work | Tier 1 (executed files) | Tier 0.5 (GPU contention test) |
 |---|---|---|
 | separate undeclared process | **caught** (new executable measured) | **caught** (a 3.97% share gives a 4.47% drop and is called; 54.24% at a 49.31% share) |
 | kernels from the declared process | **missed entirely** | a real but small signal, and converting it to a verdict needs a trusted uncontended baseline the operator controls (see the bound below) |
 
 The honest conclusion, and it is a negative one: an operator submitting undeclared accelerator work
-from inside its own approved process is invisible to the file measurement, and while the occupancy
+from inside its own approved process is invisible to the file measurement, and while the contention
 signal is genuinely present, acting on it requires knowing how fast the device runs when nothing is
 stealing from it, which is a figure measured on the operator's own machine. That residual is
 precisely what the handoff map exists for, and power metering (Kimpson) is the instrument that has to
@@ -341,7 +341,7 @@ whatever it was achieving unchallenged (0.90, 0.74, 0.52 at duty 10, 25, 50%, se
 power meter does: both infer a quantity from an aggregate signal against an efficiency baseline the operator
 controls.
 
-## E1 (2026-09-03): the occupancy check against an adversary that reacts
+## E1 (2026-09-03): the GPU contention test against an adversary that reacts
 
 Two sessions on one confidential H100 in an SEV-SNP CVM. The first was reviewed and several of its claims
 did not survive, so it was rebuilt and rerun the same day. **v1: 1.63 GPU-hours, $11.38 to $14.38. v2: 1.82
@@ -530,13 +530,13 @@ digest is present at all.
  apt, sysstat and update-notifier run on timers. Each is a file execution IMA measures.
 15. **IMA measures a file once per boot**, so a scheme scoped to "entries since the run started" passes on an
  empty set, and any tool whose first execution lands mid-run is attributed to the workload. The claim has to
- be cumulative-since-boot, and the ceremony has to warm every tool it uses first.
+ be cumulative-since-boot, and the attestation procedure has to warm every tool it uses first.
 16. **The completeness claim is monotonic per boot.** Once something undeclared has executed, no later run in
  the same boot can return a clean verdict without a reboot. Correct semantics, but it means the order of
  experiment cases is load-bearing.
 17. **An administrator logging in false-rejects the run.** A new SSH connection after the baseline is frozen
  adds 21 measured entries (`sshd`, `libwrap`, the host keys, `openssl.cnf`, `gai.conf` and the rest of what
- sshd reads as root). The whole ceremony has to run inside ONE session, or the approved baseline has to cover
+ sshd reads as root). The whole procedure has to run inside ONE session, or the approved baseline has to cover
  the operator's own administrative access. Found by running the sequence across separate ssh invocations,
  which the first pass had avoided by accident rather than by design.
 
@@ -580,15 +580,15 @@ state of the pairs it judges. Same provisioning-script stderr trip as gotcha 18;
 
 ## Log export (2026-09-14): the regulator replays the measurement log itself
 
-An external review of the write-up found the hole in the Tier 1 disclosure design: the log stayed inside,
+An external review of the write-up found the hole in the Tier 1 claims-file design: the log stayed inside,
 so the regulator could not interpret the quoted PCR 10 value or identify the code that produced the verdict,
 and the enclave-side checker was itself never measured (it runs as `python3 completeness_check.py` under the
 unprivileged user, so the interpreter is measured and the script is read as data). Check 4 bound the
-disclosure to the quote, not the verdict to the log. Fix, the one Keylime uses: export the log with the
-receipt and replay it on the verifier's machine. `gpu/verify_completeness.py` gained `--ima-log` and checks
+claims file to the quote, not the verdict to the log. Fix, the one Keylime uses: export the log with the
+evidence and replay it on the verifier's machine. `gpu/verify_completeness.py` gained `--ima-log` and checks
 10 to 13; `completeness_check.py` is retained as the operator's pre-check.
 
-No hardware rented. Every July ceremony dumped the log after the quote, so the retained bundles were enough.
+No hardware rented. Every July run dumped the log after the quote, so the retained bundles were enough.
 Rerun off-box with the expired tokens omitted, all 14/14, the verifier's own recount reproducing every
 count the enclave had reported: accept 2426/0 (prefix 2426 of 2446), undeclared-exec 2698/1, undeclared-
 import 2503/0, import-as-root 3802/994, tampered 2590/0, and the cheap box's accept 574/0. Outputs and a
@@ -596,7 +596,7 @@ table in `log-export-verify-2026-09-14/`. What the regulator now holds that it d
 digests for the window. What it no longer takes on the operator's word: the counts and the verdict.
 
 
-## Hardware binding and the serving account (2026-09-14): the forged receipt, and the fix
+## Hardware binding and the service account (2026-09-14): the forged evidence, and the fix
 
 A second external review asked what pins the kernel and the policy that write PCR 10. Reading the harness to
 answer it found two holes that no check in the build had ever failed on.
@@ -609,15 +609,15 @@ in the token (HCLAkPub, HCLEkPub, TpmEphemeralEncryptionKey). `TPM_GENERATED_VAL
 restricted key will sign and says nothing about a key that is not a TPM key.
 
 **(2) Weights and configuration were the operator's word.** `completeness_check.py` hashed the declared files
-at their declared paths and wrote the answer into the disclosure; the verifier read the field. The declared
-stack ran as the ceremony user, whose reads were not measured, so the weight file never entered the log. The
+at their declared paths and wrote the answer into the claims file; the verifier read the field. The declared
+stack ran as the attestation script's user, whose reads were not measured, so the weight file never entered the log. The
 July tampered case rejected only on `payload_identity`, a field the verifier could not recompute.
 
 **The forgery (`gpu/forge_quote_demo.py`, no hardware).** Take a genuine reject bundle, delete the undeclared
 entries from the exported log, replay the edited window, splice the challenge and the new digest into the real
-quote structure, sign with a 2048-bit software RSA key, write an accept disclosure naming that key.
+quote structure, sign with a 2048-bit software RSA key, write a claims file that says accept and names that key.
 **Pre-fix verifier: 14/14, accept.** Fixed verifier: rejected. On the TDX box the same forgery **with a genuine
-MAA token requested over the forged disclosure's hash passed 16 of 17 checks and failed only the key check**,
+MAA token requested over the forged claims file's hash passed 16 of 17 checks and failed only the key check**,
 which isolates that check as the load-bearing one. The July accept bundle through the fixed verifier fails the
 key binding, the boot registers and the weights presence.
 
@@ -626,7 +626,7 @@ requires that key to equal MAA's `HCLAkPub`, requires MAA's attested PCR 0 to 7 
 and the quoted registers to equal the regulator's references, and requires the log's first entry
 (`boot_aggregate`) to equal sha256 over the quoted PCRs 0 to 9. **Confirmed on hardware: PCRs 0 to 9, not 0 to
 7** (`ima_calc_boot_aggregate_tfm` includes 8 and 9 for non-SHA1 banks since 5.8). The declared stack runs as a
-dedicated serving account and the policy adds `measure func=FILE_CHECK mask=^MAY_READ uid=<svc>`, with
+dedicated service account and the policy adds `measure func=FILE_CHECK mask=^MAY_READ uid=<svc>`, with
 `dont_measure ... func=FILE_CHECK` for proc, sysfs, securityfs, cgroup and efivarfs only, so memfd execs are
 still measured. `lib_verdict.py` defines the verdict once for both sides; weights and configuration are judged
 by presence in the attested window.
@@ -646,7 +646,7 @@ $3 to $4, plus under an hour of TDX box at about $0.10.**
 Gotcha (21): **run 1's undeclared-GPU case rejected on the provider, not the workload.** Between two cases the
 in-guest security agent read a changed `/etc/azsec/auoms_desired_state.json`, which lands in every later window
 because the log only grows. The clean pair in run 2 exists for that reason. Gotcha (22): `sudo` resets PATH, so
-the serving account needs the interpreter chosen explicitly (`sudo -u svc env PATH=..`), or the shebang finds
+the service account needs the interpreter chosen explicitly (`sudo -u svc env PATH=..`), or the shebang finds
 the system python and the torch import fails. Gotcha (23): NVIDIA's SDK pins `cryptography`, `urllib3` and
 `PyJWT`, so it gets its own venv beside torch's.
 
@@ -667,16 +667,16 @@ admits a customer-created `*.attest.azure.net` provider. Current code is the all
 
 **(4) Unmeasurable entries counted as approved.** IMA logs a **violation** when a file is written while being
 read: all-zero digest in the log, all-ones into the register, independent of content. `capture_set.py` put
-that all-zero digest into the approved set, and `judge()` keyed on digest alone, so approving one violation
+that all-zero digest into the reference values, and `judge()` keyed on digest alone, so approving one violation
 approved every unmeasurable file. A reviewer rewrote an existing violation's path to
 `/root/undeclared_miner.py` without touching the register (the extend value does not depend on the entry) and
 still got **accept, 23/23**. Fixed: `measurement_violation` is its own rejection reason and violations never
-enter an approved set.
+enter the reference values.
 
 **Consequence, and a policy change.** Fix (4) rejected runs 1 and 2: the provider's agents read
 `/var/log/auth.log`, `/var/log/syslog` and a waagent results file while they were being written, three or four
 violations a boot, all through the `euid=0` read rule inherited from `tcb`. **That rule is dropped.** Coverage
-now comes from the serving account's reads; a file read by the administrator is no longer covered, and that is
+now comes from the service account's reads; a file read by the administrator is no longer covered, and that is
 stated in the write-up.
 
 **Run 3, the current results** (`binding-fix-2026-09-14/h100-run3/`): same SKU, driver 595.71.05, VBIOS
@@ -689,7 +689,7 @@ edit and other-user caught; JIT into anonymous memory not. **About 17 minutes, $
 
 Gotcha (24): **a review of the code found what three hardware sessions could not.** The issuer hole and the
 violation hole were both invisible to every run, because every run used a genuine token and a quiet machine.
-Gotcha (25): the challenge is generated by the ceremony and shipped in the bundle for convenience; a regulator
+Gotcha (25): the challenge is generated by the attestation procedure and shipped in the bundle for convenience; a regulator
 that feeds it back in gets no freshness at all. Stated as a protocol precondition in the verifier's docstring.
 
 ## Approved code given unmeasured input, and a forged policy (2026-10-07, UTC 09:19 to 09:58)
@@ -700,7 +700,7 @@ Full write-up: `d4-root-interpreter-2026-10-07/README.md`.
 
 - **Boot A, approved policy as text.** `accept`, `root-interpreter` and `svc-interpreter` all accept 18/18
   with byte-identical logs (223 entries): code given to the approved `/usr/bin/python3` as `-c` and on standard
-  input ran (marker files with computed values, as root and as the serving account) and left no entry.
+  input ran (marker files with computed values, as root and as the service account) and left no entry.
   `undeclared-exec` rejects on the script's digest.
 - **Boot B, forged policy by path.** Two `dont_measure` rules for uid 1000 ahead of the approved eleven; the
   approved text is what the bundle shows. `forged-policy-exec`, the same script that rejects in boot A,
@@ -714,7 +714,7 @@ Full write-up: `d4-root-interpreter-2026-10-07/README.md`.
   measurement `11920f61...` in all three boots.
 
 Gotcha (26): `sudo wc -l < file` redirects as the unprivileged user; boot A's entry counts are empty, retaken
-in boot C. Gotcha (27): on a reused box the sequence's cleanup failed on the serving account's files and
+in boot C. Gotcha (27): on a reused box the sequence's cleanup failed on the service account's files and
 `set -e` stopped the first boot-B attempt after its one-time policy load, costing a reboot. Both fixed in
 `tier1_sequence.sh`.
 
@@ -723,7 +723,7 @@ under $0.15, billed to the card (the sign-up credit had expired). Resource group
 `az vm list` empty afterwards. Running total: about 8.5 GPU-hours and roughly $75 across the GPU sessions,
 plus this CPU run.
 
-## 2026-10-07: the occupancy share range, computed within one session
+## 2026-10-07: the device-share range, computed within one session
 
 The share range uses quantities from one session only, rather than combining the 2026-09-03 threshold (2.81
 percent of throughput) with the 2026-09-04 session's slope (1.07) and calibration ratio (1.10). In the
@@ -735,9 +735,9 @@ is 2.3 to 2.7 percent. Also recorded: the clean runs that set the threshold used
 (`seed=1200 + r`); those pairs varied by 0.03 to 0.18 percent against the null's 0.94. No same-seed null was
 measured, so the threshold and the share belong to the different-seed protocol.
 
-## 2026-10-09: corrections from the occupancy statistics review
+## 2026-10-09: corrections from the statistics review of the GPU contention test
 
-No rental and no new run: a statistics review of the occupancy evidence, and its addendum, re-read the
+No rental and no new run: a statistics review of the contention-test evidence, and its addendum, re-read the
 retained files and the harness source. What changed, applied to the READMEs on this date:
 
 - **No detection threshold is published any more.** The 12-run null used a different input seed per run

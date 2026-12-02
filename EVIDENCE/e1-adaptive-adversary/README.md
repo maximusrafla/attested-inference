@@ -1,4 +1,4 @@
-# E1: the occupancy check against an operator that reacts
+# E1: the GPU contention test against an operator that reacts
 
 > **SUPERSEDED by `../e1v2-adaptive-adversary/`.** This run was reviewed and rebuilt the same day.
 > Its duty axis was quantised, its device-share denominators were incommensurable, its detection rule
@@ -14,11 +14,11 @@ Retained results from one session on 2026-09-03, on one NVIDIA H100 NVL inside a
 virtual machine. **1.63 GPU-hours, $11 to $14.** Same driver 595.71.05, VBIOS 96.00.9F.00.04 and PyTorch
 2.13.0+cu130 as the July runs, deliberately, so the comparisons are like for like.
 
-Every command with its expected output, cost and runtime: `../../gpu/E1-RUNPLAN.md`.
+Every command with its expected output, cost and runtime: `../../gpu/archive/E1-RUNPLAN.md`.
 
 ## What was measured
 
-Every occupancy figure in this project, the roughly 6 percent and roughly 19 percent hideable widths included,
+Every contention-test figure in this project, the roughly 6 percent and roughly 19 percent hideable widths included,
 was measured against undeclared work that runs at a fixed rate whatever the verifier does. E1 measured the
 operator that pauses while a challenge is in flight and resumes after. It is modelled as a flag the operator's
 own harness writes, not as a detector, because an operator that owns the machine is told by its own scheduler

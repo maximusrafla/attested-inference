@@ -5,7 +5,7 @@ measurement. When a file is written while it is being read, IMA records a **viol
 an all-zero digest, and the kernel extends PCR 10 with all ones whatever the entry says. Every violation
 therefore has the same recorded digest, and the path inside it is covered by nothing. On the run-1 box the
 provider's agents produced violations while the approved baseline was captured, so the all-zero digest sat in
-the approved set, and from then on any violation entry, under any name, counted as approved. A bundle with
+the reference values, and from then on any violation entry, under any name, counted as approved. A bundle with
 one violation entry renamed to an undeclared program was found to pass the pre-fix verifier 23/23, but that
 bundle was not retained. This folder is the reproducible artifact.
 
@@ -16,14 +16,14 @@ Nothing here touches confidential hardware. The only file changed is the exporte
 `build_forgery.py` takes the genuine run-1 accept log (`h100-run1/accept/ima.bin`, 2,102 entries, four of them
 violations) and rewrites the path of entry 1112 from `/var/lib/waagent/logcollector/results.txt` to
 `/root/undeclared_miner.py`, keeping the all-zero digest field. It checks that the replayed PCR 10 is the same
-before and after (`5d5ab6a8...f8860`), so the genuine quote, signature, platform token and disclosure still
-match the edited log. The disclosure needs no change: the entry and undeclared counts it states are the same
+before and after (`5d5ab6a8...f8860`), so the genuine quote, signature, platform token and claims file still
+match the edited log. The claims file needs no change: the entry and undeclared counts it states are the same
 for both logs. `window-diff.txt` shows that entry 1112 is the only entry that differs, and that the all-zero
 digest is in the approved run-1 baseline.
 
 ## The runs
 
-Every run uses the genuine run-1 accept bundle and approved sets, with only `--ima-log` varied, plus
+Every run uses the genuine run-1 accept bundle and reference values, with only `--ima-log` varied, plus
 `--allow-expired-tokens` and `--expect accept`. The GPU token check fails in all four for a reason unrelated to
 the forgery: NVIDIA's signing key for that token (dated 2026-09-14) is no longer in NVIDIA's published key set,
 so no archived GPU token from September re-verifies. When the pre-fix verifier's GPU signature check fails it
@@ -38,10 +38,10 @@ live key.
 | Current (working tree) | genuine | reject, `measurement_violation` | 18/21 | `verify-current-original.txt` |
 
 The pre-fix verifier accepts a log that names `/root/undeclared_miner.py` in the attested window and does not
-list it as undeclared. The current verifier counts violations separately, never matches them against an
-approved set, and rejects both logs, because the genuine run-1 log already holds four violations from the
+list it as undeclared. The current verifier counts violations separately, never matches them against the
+reference values, and rejects both logs, because the genuine run-1 log already holds four violations from the
 provider's agents. Its three failures are its own verdict (reject where the run asked for accept), the
-disclosure's verdict (written by the operator's checker of that time, which said accept), and the NVIDIA key.
+claims file's verdict (written by the operator's checker of that time, which said accept), and the NVIDIA key.
 
 ## Files
 

@@ -27,7 +27,7 @@ What is NOT done yet (the rest of M3, next session):
 - the **source-review step** Kettle scopes out (mechanism 1c), the layer that catches an in-source payload;
 - the **xz demonstration**: show Kettle catches the build-glue/reproducibility discrepancy and the review step
   catches the in-source payload, neither alone catching both;
-- the **domestic disclosure discipline** wrapped around it (accept/reject + provenance, weights/data withheld);
+- the **domestic rule on what leaves the machine** wrapped around it (accept/reject + provenance, weights/data withheld);
 - Python toolchain: Kettle currently supports Cargo/pnpm/Nix (Python via uv is "planned"), so an AI workload in
   Python is not yet directly `kettle build`-able. The xz demo can use a supported toolchain (Rust) meanwhile.
 
@@ -47,5 +47,5 @@ Findings 1, 2, 5 from M1 (provider registration, regional SKU availability, vTPM
 - [x] build -> attest -> verify loop passes end to end (`az-snp`)
 - [ ] source-review step (next)
 - [ ] xz two-part demonstration (next)
-- [ ] domestic disclosure wrapper (next)
+- [ ] domestic claims-file wrapper (next)
 - [x] VM torn down

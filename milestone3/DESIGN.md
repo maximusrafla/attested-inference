@@ -1,4 +1,4 @@
-# M3: the xz two-part demonstration + domestic disclosure wrapper
+# M3: the xz two-part demonstration + domestic claims-file wrapper
 
 Goal: show that our scheme catches an xz-class supply-chain attack only because two cited layers compose, and that
 neither layer alone catches it. This is the concreteness contribution: completing source-hash certification by binding
@@ -37,9 +37,9 @@ certifies.
   NOT contain the glue; the "distributed" poisoned artifact is built WITH it. Kettle attests the clean git build;
   verifying the poisoned artifact fails the checksum. Source review of the clean commit sees nothing.
 
-## The domestic disclosure wrapper
+## The domestic claims-file wrapper
 
-`disclose.py` runs the two layers and emits the regulator-facing disclosure only:
+`disclose.py` runs the two layers and emits the regulator-facing claims file only:
 - runs the deterministic review over the declared source -> review_verdict (accept/reject + which rule fired)
 - runs / consumes Kettle's attest+verify -> attest_verdict (pass/fail + provenance digest)
 - overall verdict = accept only if BOTH pass
@@ -50,7 +50,7 @@ certifies.
 - Local, no cost: write fixtures, build+test the deterministic reviewer, test the composition logic and the
   checksum-mismatch catch for Part B (plain hashing, no TEE needed).
 - One short Azure run: `kettle attest` the clean build on the SEV-SNP CVM, then show verify PASS on clean, FAIL on
-  the Part B poisoned artifact, and the reviewer FAIL on Part A. Emit the disclosure. Tear down.
+  the Part B poisoned artifact, and the reviewer FAIL on Part A. Emit the claims file. Tear down.
 
 ## Honest scope
 - The reviewer is a deterministic pattern check. It catches KNOWN patterns, not novel obfuscation. State that limit;
@@ -62,7 +62,7 @@ certifies.
 Built and verified locally, no VM:
 - `review_scan.py` (deterministic review). Tested on all three fixtures: clean ACCEPT, attack_a REJECT (rule R1,
   in-source payload), attack_b ACCEPT (glue is uncommitted, so review correctly misses it).
-- `disclose.py` (composition + domestic disclosure). Tested all three cases: clean -> accept; attack_a -> reject by
+- `disclose.py` (composition + domestic claims file). Tested all three cases: clean -> accept; attack_a -> reject by
   review (attest would pass); attack_b -> reject by attestation (review would pass). Allowlist enforced, source/
   weights/data/artifact withheld.
 - Fixtures: `fixtures/{clean, attack_a_insource, attack_b_buildglue}` (+ `GLUE_build.rs.uncommitted` for B).

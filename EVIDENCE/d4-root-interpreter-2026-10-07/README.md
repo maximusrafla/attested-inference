@@ -1,9 +1,9 @@
 # Approved code given unmeasured input, and a forged policy (2026-10-07)
 
-One CPU-only confidential VM, three boots, two demonstrations the H100 runs did not contain. Both end in a
-receipt the current verifier accepts although something outside the declared program ran.
+One CPU-only confidential VM, three boots, two demonstrations the H100 runs did not contain. Both end in
+evidence the current verifier accepts although something outside the declared program ran.
 
-1. **Approved code, alternate invocation.** Root, and separately the serving account, hand code to the
+1. **Approved code, alternate invocation.** Root, and separately the service account, hand code to the
    approved interpreter `/usr/bin/python3` on its command line (`-c`) and on standard input. The code runs
    (it writes a marker file holding a computed value) and the measurement log is **byte-identical** to the
    clean run's. The verifier accepts, 18/18.
@@ -39,12 +39,12 @@ Baseline 155 entries; declaration 68 new digests (entries 155 to 223).
 |---|---|---|---|---|
 | `accept` | 223 | accept | 18/18 | clean |
 | `root-interpreter` | 223 | **accept** | 18/18 | root's `-c` and stdin code ran; log identical to `accept` |
-| `svc-interpreter` | 223 | **accept** | 18/18 | the same as the serving account, whose reads are measured; log identical to `accept` |
+| `svc-interpreter` | 223 | **accept** | 18/18 | the same as the service account, whose reads are measured; log identical to `accept` |
 | `undeclared-exec` | 224 | reject, `undeclared_measurement` | 18/18 | control: `undeclared_exec.sh` is measured and named |
 
 The three accepting logs share one sha256, `e130578d358caa91...`. The marker files
 (`bootA/interpreter-markers.txt`) hold `ran from argv, value 648041578` and `ran from stdin, value 135938847`
-once for each account. The serving account adds nothing either: `-c` and standard input are not files, the
+once for each account. The service account adds nothing either: `-c` and standard input are not files, the
 code imports nothing, and every file the interpreter reads at start-up was already read by the same account in
 the declaration.
 
@@ -125,7 +125,7 @@ published reference.
 
 - `tier1_sequence.sh` counted log entries with `sudo wc -l < file`; the redirect runs unprivileged and failed,
   so boot A's counts are empty. Now `sudo cat file | wc -l`.
-- On a reused box the sequence's `rm -rf ~/t1/work` failed on files the serving account owns, and `set -e`
+- On a reused box the sequence's `rm -rf ~/t1/work` failed on files the service account owns, and `set -e`
   stopped the first attempt at boot B after its policy load (`bootB-aborted/`, kernel state and log head only,
   no bundles). Now `sudo rm -rf`. The H100 runs never met this because each used a fresh box.
 

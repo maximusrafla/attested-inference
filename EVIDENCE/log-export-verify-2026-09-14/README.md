@@ -2,22 +2,22 @@
 
 An external review of the write-up pointed out a hole in the July design: the measurement log stayed inside
 the enclave, the regulator received a verdict plus the quoted PCR 10 value, and nothing the regulator held
-let it interpret that value or identify the code that produced the verdict. Check 4 bound the disclosure to
+let it interpret that value or identify the code that produced the verdict. Check 4 bound the claims file to
 the quote; it did not bind the verdict to the log. The remedy is the one deployed attestation systems use:
 the attester sends the measurement list out with the quote and the verifier replays it.
 
 `gpu/verify_completeness.py` now takes `--ima-log` and adds four checks (10 to 13 in its docstring): the
-exported log replays to the register value the quote signed; that value equals the disclosure's; the
+exported log replays to the register value the quote signed; that value equals the claims file's; the
 verifier's own recount of the attested window (every measured digest checked against the baseline and the
-declaration it holds) agrees with the disclosure's counts; and the verifier's own finding on undeclared
+declaration it holds) agrees with the claims file's counts; and the verifier's own finding on undeclared
 execution agrees with the verdict. `gpu/completeness_check.py` is retained as the operator's pre-check and
 nothing on the regulator's side depends on it any more.
 
-No new hardware was rented. Every July ceremony already dumped the log after the quote (`gpu/tier1.sh`
+No new hardware was rented. Every July run already dumped the log after the quote (`gpu/tier1.sh`
 `run`), so the retained bundles carry the exact evidence the exported-log verifier needs. The verifier was
 rerun off-box on those bundles, with the expired MAA and NRAS tokens omitted:
 
-| bundle | expect | log prefix covered | verifier's own count | disclosure's count | result |
+| bundle | expect | log prefix covered | verifier's own count | claims file's count | result |
 |---|---|---|---|---|---|
 | `gpu/gpuout/collect/tier1/accept` | accept | 2426 of 2446 | 2426 measured, 0 undeclared | 2426, 0 | 14/14 |
 | `gpu/gpuout/collect/tier1/undeclared-exec` | reject | 2698 of 2718 | 2698, 1 (`undeclared_exec.sh`) | 2698, 1 | 14/14 |

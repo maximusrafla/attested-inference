@@ -1,19 +1,19 @@
-# Binding the receipt to the hardware, and judging weights and settings from the log (2026-09-14)
+# Binding the evidence to the hardware, and judging weights and settings from the log (2026-09-14)
 
 An external review of the write-up asked what pins the kernel and policy that write PCR 10. Checking that
 question in the code found two worse problems, both fixed here and both demonstrated before and after.
 
 ## What was wrong
 
-1. **The quote was not bound to the attested vTPM.** The ceremony created its own attestation key with
+1. **The quote was not bound to the attested vTPM.** The attestation procedure created its own attestation key with
    `tpm2_createak` and quoted with it. The verifier checked the quote against whatever public key the bundle
    named, and checked the platform token (MAA) only for attestation type, compliance and nonce. The token
-   carries the vTPM's own attestation key as `HCLAkPub`; the ceremony's key was never compared to it. On the
-   July GPU accept bundle the quote key matches none of the three keys in the token. A software key signs
+   carries the vTPM's own attestation key as `HCLAkPub`; the attestation script's key was never compared to it. On the
+   July GPU accept bundle the attestation key matches none of the three keys in the token. A software key signs
    anything, including a structure that starts with `TPM_GENERATED_VALUE`, and a machine the operator controls
-   will request platform and GPU tokens over any disclosure hash it is given.
+   will request platform and GPU tokens over any claims-file hash it is given.
 2. **Weights and configuration were judged on the operator's side.** The checker hashed the declared files at
-   their declared paths and wrote the answer into the disclosure; the verifier read that field. The
+   their declared paths and wrote the answer into the claims file; the verifier read that field. The
    declared stack ran as an account whose reads were not measured, so the weight file never appeared in the
    log, and the July tampered case was rejected only on the checker's word.
 
@@ -21,14 +21,14 @@ question in the code found two worse problems, both fixed here and both demonstr
 
 `gpu/forge_quote_demo.py` takes a genuine reject bundle, deletes every undeclared entry from the exported log,
 replays the edited window, splices the regulator's challenge and the new digest into the real quote structure,
-signs it with a fresh 2048-bit software RSA key and writes an accept disclosure naming that key.
+signs it with a fresh 2048-bit software RSA key and writes a claims file that says accept and names that key.
 
 | bundle | verifier | result |
 |---|---|---|
 | July GPU undeclared-exec, forged (`forged-undeclared-exec/`) | pre-fix verifier (`gpu/prior-verifiers/before-binding-fix/`) | **14/14, accept** (`forged-vs-old-verifier.txt`) |
 | same forged bundle | fixed verifier | fails: no platform token ties the key to hardware, the quote does not cover the boot registers, the declared weights never appear in the log (`forged-vs-new-verifier.txt`) |
 | genuine July GPU accept bundle | fixed verifier | fails the same three bindings: a different key signed the quote (`july-accept-vs-new-verifier.txt`) |
-| TDX dev box undeclared-exec, forged, with a **genuine** MAA token requested over the forged disclosure's hash (`forged-tdx-with-genuine-token/`) | fixed verifier | **17/18: only the key-binding check stops it** (`forged-tdx-vs-new-verifier.txt`) |
+| TDX dev box undeclared-exec, forged, with a **genuine** MAA token requested over the forged claims file's hash (`forged-tdx-with-genuine-token/`) | fixed verifier | **17/18: only the key-binding check stops it** (`forged-tdx-vs-new-verifier.txt`) |
 
 The last row isolates the check that matters. Everything else a forger controls can be made consistent.
 
@@ -37,16 +37,16 @@ The last row isolates the check that matters. Everything else a forger controls 
 - `gpu/tier1.sh` quotes with the vTPM's persistent attestation key (`0x81000003`, restricted signing key, the
   key MAA names as `HCLAkPub`) over PCRs 0 to 10, records the PCR 0 to 9 values, archives the raw HCL report
   (NV index `0x01400001`) and the AK certificate (`0x01C101D0`) beside the tokens, and runs the declared stack
-  as a dedicated serving account.
+  as a dedicated service account.
 - The IMA policy adds `measure func=FILE_CHECK mask=^MAY_READ uid=<serving uid>`, and keeps proc, sysfs,
   securityfs, cgroup and efivarfs reads out of FILE_CHECK only, so program launches from in-memory files are
   still measured. The exact policy is saved with each run as `ima-policy-in-force.txt`.
 - `gpu/lib_verdict.py` defines the verdict once. The declared weight and configuration digests must appear in
-  the attested window; any other file the serving account read is an undeclared digest.
-- `gpu/verify_completeness.py` adds: quote key equals MAA's `HCLAkPub`; MAA's attested PCR 0 to 7 values equal
+  the attested window; any other file the service account read is an undeclared digest.
+- `gpu/verify_completeness.py` adds: attestation key equals MAA's `HCLAkPub`; MAA's attested PCR 0 to 7 values equal
   the quoted ones; the quoted boot registers equal the regulator's reference values; the log's boot_aggregate
   equals sha256 over the quoted PCRs 0 to 9 (confirmed on hardware: PCRs 0 to 7 alone do not match); secure
-  boot on and debugging off; the verdict recomputed off-box and compared with the disclosure's.
+  boot on and debugging off; the verdict recomputed off-box and compared with the claims file's.
 
 ## Runs
 
@@ -99,8 +99,8 @@ straight after the pull; the raw HCL report and AK certificate are archived besi
 ## What this still does not establish
 
 - **Which IMA policy was loaded.** It is written once after boot and that write is not measured; the kernel
-  command line sits inside a distribution-signed kernel image. A company that loads a narrower policy gets a
-  genuine, correctly signed receipt that accepts.
+  command line sits inside a distribution-signed kernel image. A company that loads a narrower policy gets
+  genuine, correctly signed evidence that the verifier accepts.
 - **Work an already-declared process submits to the accelerator**, which run 2 shows directly.
 - **Code that never arrives as a file**, which the anonymous-memory probe shows.
 - **A live cloud host's own agents** can put an undeclared digest into the window at any time, as run 1 shows;
@@ -126,7 +126,7 @@ runs above could not have shown.
    verifier rejects at the issuer check); see its README.
 2. **Entries IMA could not measure were treated as approved.** When a file is written while it is being read,
    IMA records a **violation**: an all-zero digest in the log and all-ones into the register, whatever the file
-   held. The all-zero digest reached the approved sets, and since every violation produces that same digest,
+   held. The all-zero digest reached the reference values, and since every violation produces that same digest,
    approving one approved every unmeasurable file. A reviewer rewrote an existing violation entry's path to
    `/root/undeclared_miner.py` without touching the register (a violation's extend value does not depend on its
    contents) and the verifier still returned **accept, 23/23**. Fixed: a violation is now its own rejection
@@ -136,8 +136,8 @@ runs above could not have shown.
 Fixing (2) rejected the earlier accept runs, for a reason that had nothing to do with the workload: the
 provider's own agents read `/var/log/auth.log`, `/var/log/syslog` and a waagent results file while they were
 being written, three or four violations per boot, all through the administrator-read rule inherited from the
-kernel's `tcb` table. **That rule is now dropped.** The scheme's coverage comes from the serving account's
-reads instead, and the cost is stated: a file read by the administrator rather than by the serving account is
+kernel's `tcb` table. **That rule is now dropped.** The scheme's coverage comes from the service account's
+reads instead, and the cost is stated: a file read by the administrator rather than by the service account is
 no longer covered.
 
 **H100 box, run 3** (`h100-run3/`), the current results: same instance type, driver 595.71.05, VBIOS
@@ -152,5 +152,5 @@ anonymous memory not; the trim probe still assumes a PCR-10-only quote. About 17
 $3.
 
 **A precondition the code cannot enforce**, raised by the same review: the challenge must be the regulator's
-own and unpredictable to the operator. The ceremony writes one into the bundle for convenience, and a
+own and unpredictable to the operator. The attestation procedure writes one into the bundle for convenience, and a
 regulator that feeds that file back in gets no freshness, since the operator chose it.

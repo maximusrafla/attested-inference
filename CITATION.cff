@@ -1,10 +1,8 @@
 # Citation metadata for this repository (https://citation-file-format.github.io/).
-# Still to add at release: the archive DOI (identifiers), the version and release date, and a
-# preferred-citation block for the accompanying arXiv report once its authorship and identifier are final.
 cff-version: 1.2.0
 message: "If you use this software or its evidence, please cite it as below."
 type: software
-title: "cc-verify-poc: what a confidential-computing measurement receipt establishes on an H100"
+title: "attested-inference: what a confidential-computing measurement receipt establishes on an H100"
 abstract: >-
   A verifier and harness that replay a Linux IMA measurement log against a vTPM quote from an Azure
   AMD SEV-SNP confidential VM, bind it to Microsoft Azure Attestation's and NVIDIA's attestation tokens,
@@ -14,7 +12,7 @@ abstract: >-
 authors:
   - given-names: Maximus
     family-names: Rafla
-repository-code: "https://github.com/maximusrafla/cc-verify-poc"
+repository-code: "https://github.com/maximusrafla/attested-inference"
 license: MIT
 keywords:
   - confidential computing

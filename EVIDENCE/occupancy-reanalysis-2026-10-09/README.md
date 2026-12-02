@@ -1,7 +1,7 @@
-# Occupancy reanalysis, 2026-10-09
+# GPU contention test reanalysis, 2026-10-09
 
 `OUTPUT.txt` is the output of `python poc/gpu/occupancy_stats.py`. The script recomputes every measured
-occupancy figure in the report's Section 5.6, Table 2 and Appendix D from the retained evidence of the July,
+contention-test figure in the report's Section 5.6, Table 2 and Appendix D from the retained evidence of the July,
 2026-09-03 and 2026-09-04 sessions, prints each beside the value the report states, and asserts that they agree
 (240 assertions since 2026-10-14, when the pairs per constant-rate point and the positive controls' repeat count were added for the report's Table 2; 235 before; the last line of the output gives the count). Each assertion requires the computed value to
 round to the figure the report prints: the tolerance is never wider than half a unit in that figure's last digit. No hardware was used; the script reads only
