@@ -18,7 +18,9 @@ python verify_evidence.py
 ```
 
 This replays the verifiers on the committed evidence, offline, and prints each verdict. It exits nonzero if any
-result differs from what this README and [DETAILS.md](DETAILS.md) state. It takes under a minute.
+result differs from what this README and [DETAILS.md](DETAILS.md) state. It takes under a minute. The H100 cases
+show 20 of 21 checks, not the 24 they passed on the day: NVIDIA has since retired the key that signed their GPU
+attestations, so that check fails and the three GPU checks after it do not run. The verdicts are unchanged.
 
 ## What I built
 
@@ -27,7 +29,8 @@ Linux kernel's Integrity Measurement Architecture (IMA) records a hash of each p
 records each file read by the service account, the account the model's server runs as. The machine's virtual TPM, a
 security chip emulated in software, signs that record; the signed report is called a quote. Microsoft's attestation
 service vouches for the virtual machine, and NVIDIA's attestation service vouches for the GPU. A verifier on a separate computer checks all of it
-against a list of approved hashes and returns accept or reject. The regulator sees file names and hashes, never the
+against a list of approved hashes and returns accept or reject. The "model server" in these tests is a small
+stand-in program with a 64 KB weights file, built to exercise the measurement, not a production model. The regulator sees file names and hashes, never the
 model weights, prompts or outputs.
 
 The virtual TPM is Microsoft software running inside the protected machine, so the result rests on Microsoft as well
@@ -37,8 +40,8 @@ as on AMD and NVIDIA.
 
 In one boot I ran six test cases, and the verifier gave the expected result in each. It accepted a clean run. It
 rejected four planted violations: tampered model weights, a changed configuration file, a program not on the approved
-list, and an unapproved Python module that the model's server imported. The sixth case accepted, and it is the first
-miss below.
+list, and an unapproved Python module that the model's server imported. The record only grows within a boot, so each
+later case also carried the earlier cases' violations. The sixth case accepted, and it is the first miss below.
 
 ## What it missed
 
@@ -59,8 +62,9 @@ miss below.
   whenever the benchmark ran was not detected at all. The timing also came from software on the company's own
   machine, so even this is a best case.
 
-My own verifier also accepted forged evidence in six different ways before I fixed it. Four of the six came from
-not following security practice that was already documented. All six are listed in [DETAILS.md](DETAILS.md) as a
+My first verifiers had six flaws that could let forged evidence through. Five are shown with a retained or rebuildable forgery
+that the old verifier accepts and the current one rejects. Four of the six came from not following security
+practice that was already documented. All six are listed in [DETAILS.md](DETAILS.md) as a
 checklist for anyone building a verifier.
 
 ## What a regulator would need
@@ -103,7 +107,7 @@ IMA comes from Sailer et al. (USENIX Security 2004). Keylime,
 which began at MIT Lincoln Laboratory, does remote attestation of the IMA log. The build-attestation layer is built on
 Kettle. Attestable Audits (arXiv 2506.23706) built a regulator-facing audit pipeline on confidential computing.
 
-This work was done during the 2026 IAPS AI Policy Fellowship (June to August 2026). Thanks to Mauricio Baker and Anjay Friedman for
+This work began during the 2026 IAPS AI Policy Fellowship (June to August 2026). Thanks to Mauricio Baker and Anjay Friedman for
 mentorship, and to Tom Kimpson, Emlyn Graham and Coby Joseph for discussions.
 
 ## License
