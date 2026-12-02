@@ -11,7 +11,7 @@ nonce only, so it does not identify which GPU is attached to this VM.
 
 Substrate: `Standard_NCC40ads_H100_v5`, eastus2, community-gallery VMI `cgpu-NCC-2204-base-image`. One H100 NVL
 (94 GB) inside an AMD SEV-SNP CVM. Driver 595.71.05, VBIOS 96.00.9F.00.04, CUDA 13.2, torch 2.13.0+cu130.
-**1.36 GPU-hours, roughly $9.50 to $12 against a $150 cap.** Full command output: `../EVIDENCE/RUN-LOG.md`.
+**The first GPU session (2026-07-30): 1.36 GPU-hours, roughly $9.50 to $12.** Full command output: `../EVIDENCE/RUN-LOG.md`.
 
 ## Results
 
@@ -120,8 +120,8 @@ as the external instruments, and it inherits their weakness.
 
 Run to test the tiers against each other. Second pass: one cheap Trusted
 Launch box (under $1) plus 0.82 more GPU-hours (about $5.70 to $7.20). Third pass, same day:
-0.39 more GPU-hours plus a cheap box, about $3.50. **Cumulative build spend across all three
-passes: 2.57 GPU-hours, roughly $19 to $23.** Full detail in `../EVIDENCE/RUN-LOG.md`.
+0.39 more GPU-hours plus a cheap box, about $3.50. **Spend across these three July
+passes: 2.57 GPU-hours, roughly $19 to $23** (about 8.5 GPU-hours across all itemized sessions). Full detail in `../EVIDENCE/RUN-LOG.md`.
 
 **The main result is negative and it is the most load-bearing thing in the build.** Tier 0.5 originally asserted
 its own mechanism. Measured with a paired protocol (clean and contended back to back, so slow drift cancels;
@@ -159,7 +159,7 @@ neither check. Tier 1 misses it outright, but the contention signal is real (12.
 clear of noise). What is true is that turning that signal into a verdict requires a trusted
 uncontended baseline for the device, and the operator controls the machine that baseline is measured
 on. So the checks do not compose the way M3's review and attestation did, and what the contention signal
-cannot settle is what the handoff map is for, with power metering as the instrument.
+cannot settle needs evidence from outside the machine, such as power metering.
 
 ### The clean spread, and what the response shows
 
@@ -276,7 +276,7 @@ false negative on the post-approval edit and would have supported a false and se
  off-machine verification needed the remote NRAS path via the deprecated Python SDK (EOL 2026-09-15).
 2. **Clock locking works in CC-On and stays externally queryable** (`-lgc 1200,1200` accepted;
  `clocks.current.graphics` reads 1200 against a 1785 max), while `clocks.applications.graphics` is
- deprecated. This is the measurement the Kimpson power paper's clock rung was waiting on.
+ deprecated. This matters for proposals that verify compute through power draw.
 3. **Profiling counters refuse with a named error**, `CUPTI_ERROR_CONFIDENTIAL_COMPUTING_NOT_SUPPORTED (41)`,
  while NVML card-health telemetry still returns numbers on its separate path. Two probes, reported apart.
 4. **PCR 10 never holds still on a live cloud guest**, because the provider's own in-guest security agent keeps
@@ -414,8 +414,8 @@ What changed in this page's results after the July build, in order, each with th
 | 2026-09-14 | The measurement log now leaves with the claims file and the verifier replays and recounts it, instead of the regulator trusting the enclave's own count. | `../EVIDENCE/log-export-verify-2026-09-14/` |
 | 2026-09-14 | The quote is bound to the vTPM key the platform token attests, and weights and configuration are judged on the verifier's own replay. A forged bundle had passed the old verifier 14/14. | `../EVIDENCE/binding-fix-2026-09-14/` |
 | 2026-09-14 | The declared stack runs as a service account whose reads are measured, so **undeclared code imported as data now rejects**. The administrator-read rule inherited from `tcb` was dropped, because a live cloud host's own agents trigger unmeasurable entries through it every boot. | `../EVIDENCE/binding-fix-2026-09-14/h100-run3/` |
-| 2026-09-14 | Entries IMA could not measure (violations) were counting as approved; a violation is now its own rejection reason. Found by an AI red-team agent. | `../EVIDENCE/binding-fix-2026-09-14/` |
-| 2026-09-15 | The platform token's issuer is checked against the verifier's own allowlist of Microsoft-operated endpoints, not read out of the token. A bundle an AI red-team agent built with no confidential hardware at all had passed 17/17. | `../EVIDENCE/binding-fix-2026-09-14/forged-issuer-nohardware/` |
+| 2026-09-14 | Entries IMA could not measure (violations) were counting as approved; a violation is now its own rejection reason. Found by a red-team review. | `../EVIDENCE/binding-fix-2026-09-14/` |
+| 2026-09-15 | The platform token's issuer is checked against the verifier's own allowlist of Microsoft-operated endpoints, not read out of the token. A bundle a red-team review built with no confidential hardware at all had passed 17/17. | `../EVIDENCE/binding-fix-2026-09-14/forged-issuer-nohardware/` |
 | 2026-10-07 | Code handed to an approved interpreter, and an undeclared script under an operator-chosen policy, both shown to leave an accepting verdict, on a CPU-only SEV-SNP VM. The raw SEV-SNP report checked against AMD's chain without MAA (`verify_snp_report.py`). The violation-rename forgery rebuilt off the box. Archived bundles re-verified: NVIDIA's rotated keys stop GPU tokens re-verifying. | `../EVIDENCE/d4-root-interpreter-2026-10-07/`, `../EVIDENCE/snp-report-verify-2026-10-07/`, `../EVIDENCE/binding-fix-2026-09-14/forged-violation-rename/`, `../EVIDENCE/reverify-2026-10-07/` |
 | 2026-10-07 | The share range became 2.3% to 2.7%. The earlier 2.4% combined the 2026-09-03 threshold with the 2026-09-04 session's slope and calibration ratio; computed within the threshold's own session against its sustained rate, it is 2.3%. Also disclosed: the threshold's null used different inputs per run while the challenge pairs did not. | `../EVIDENCE/e1v2-adaptive-adversary/` (`BOUND-nonadaptive.json`, `CAL-qd4.json`); `tier05_bound.py` |
 | 2026-10-07 | Corrections: the contention-test table's "share" column was the duty setting (now both); finding 8's 36% was a July process taking far more than its label; the null is E1v2's 0.94%, not July's 1.16%; the threshold interval is 1.8% to 6.9% of throughput; the identity-versus-quantity framing was replaced by a statement of what file measurement records. | this page |

@@ -74,7 +74,7 @@ http.server.HTTPServer(("127.0.0.1", 8731), H).serve_forever()
 PY
 ```
 
-Then, from `poc/gpu`, run each verifier. The bundle was forged from run 3, so the reference values are run 3's:
+Then, from `gpu/`, run each verifier. The bundle was forged from run 3, so the reference values are run 3's:
 
 ```
 B=../EVIDENCE/binding-fix-2026-09-14/forged-issuer-nohardware; R=../EVIDENCE/binding-fix-2026-09-14/h100-run3/approved

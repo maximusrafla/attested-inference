@@ -113,7 +113,8 @@ def main():
         ok = got_count == want_count and (want_verdict is None or got_verdict == want_verdict)
         failures += not ok
         verdict_txt = f', verdict {got_verdict}' if want_verdict else ''
-        print(f'  [{"OK" if ok else "MISMATCH"}] {label}: {got_count} checks{verdict_txt}'
+        note = '  (NVIDIA retired the GPU token key; 24/24 on the day)' if ok and got_count == '20/21' else ''
+        print(f'  [{"OK" if ok else "MISMATCH"}] {label}: {got_count} checks{verdict_txt}{note}'
               + ('' if ok else f'  (expected {want_count}{", " + want_verdict if want_verdict else ""})'))
         if not ok and p.stderr:
             print('      ' + p.stderr.strip().splitlines()[-1])

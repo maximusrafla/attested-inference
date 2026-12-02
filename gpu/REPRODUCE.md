@@ -1,7 +1,7 @@
 # Reproduce every headline result: one command each
 
 The claim this file backs is measured feasibility: this was assembled and run today, cheaply, and a third party
-can rerun it. It is NOT an institutional deployability claim (retired). That claim is worth
+can rerun it. It is not a claim that the setup is ready for real deployment. Feasibility is worth
 nothing if only we can run it, so every headline result below has a command, an expected output, a
 cost and a runtime. The original runs, false starts included, took **about 8.5 GPU-hours, roughly $60 to $76** in the sessions
 `../EVIDENCE/RUN-LOG.md` itemizes (one August session is not, so the full total is higher).
@@ -113,7 +113,7 @@ non-adaptive arm on 2026-09-03 with `--duties 0.05,0.10,0.15,0.20,0.30 --modes n
 (`../EVIDENCE/e1v2-adaptive-adversary/BOUND-nonadaptive.json`), the adaptive arm the same day as in section 9
 (`BOUND-adaptive.json`, plus the earlier version's `../EVIDENCE/e1-adaptive-adversary/A34-bound.json`), and the
 low shares on 2026-09-04 with `../EVIDENCE/e1c-lowload-bound/e1c_run.sh` (six pairs at knobs 0.01 to 0.10).
-`occupancy_stats.py` recomputes every measured contention-test figure in the report's Section 5.6, Table 2 and
+`occupancy_stats.py` recomputes every measured contention-test figure in the project's written report (not in this repository), Section 5.6, Table 2 and
 Appendix D, offline, from those files and the other retained contention-test evidence (the duty sweep, the leak
 experiment, the July bracket), and asserts each against the report
 (`../EVIDENCE/occupancy-reanalysis-2026-10-09/OUTPUT.txt`). It checks protocol settings against the parameters

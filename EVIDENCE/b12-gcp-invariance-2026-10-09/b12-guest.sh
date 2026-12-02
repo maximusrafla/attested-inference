@@ -78,7 +78,7 @@ measure func=MMAP_CHECK mask=MAY_EXEC
 measure func=FILE_CHECK mask=^MAY_READ uid=997
 measure func=MODULE_CHECK'
 printf '%s\n' "$POL" > policy.txt
-if printf '%s\n' "$POL" > /sys/kernel/security/ima/policy; then out "policy loaded (the cc-verify run policy, as text)"; else out "policy write FAILED"; fi
+if printf '%s\n' "$POL" > /sys/kernel/security/ima/policy; then out "policy loaded (this project's run policy, as text)"; else out "policy write FAILED"; fi
 sleep 2
 snap 1-policy
 

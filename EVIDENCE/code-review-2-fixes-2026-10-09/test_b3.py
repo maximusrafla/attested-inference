@@ -5,7 +5,7 @@ Builds four copies of run 3's accept bundle that differ only in nras-token.json 
   raw-5000         the file itself nested 5,000 brackets deep
   dict-40          an object nested 40 levels deep, no token inside
   genuine          the bundle's own token file, unchanged (control)
-Run from poc/:  python EVIDENCE/code-review-2-fixes-2026-10-09/test_b3.py <verify_completeness.py> <out.txt>
+Run from the repository root:  python EVIDENCE/code-review-2-fixes-2026-10-09/test_b3.py <verify_completeness.py> <out.txt>
 Before the fix the first two end in a RecursionError traceback; after it, every case prints a [FAIL] line
 for the GPU token and a verdict count, and the genuine case prints exactly what it printed before.
 """

@@ -1,7 +1,7 @@
 """Run one verifier generation over every retained bundle with the documented arguments.
 
 usage: python reverify_all.py <verifier.py> <old|new> <out dir> [folder built by build_pcr11_case.py]
-Run from poc/. 'old' passes --gpu for GPU bundles and nothing for CPU ones (the pre-2026-10-09 convention);
+Run from the repository root. 'old' passes --gpu for GPU bundles and nothing for CPU ones (the pre-2026-10-09 convention);
 'new' passes nothing extra for GPU bundles and --cpu-only for CPU ones.
 """
 import os

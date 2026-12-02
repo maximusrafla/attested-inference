@@ -66,8 +66,8 @@ challenges.
 ## What a first build got wrong
 
 Six defects were found after the first version passed its own tests: the first two by us, reading our
-code in response to a question from an outside review, the next two by AI red-team agents we ran, and the
-last two by an AI agent reviewing the report cold. None was found by a check failing. Five have a retained
+code in response to a question from an outside review, the next two by red-team reviews of the code, and the
+last two by a cold review of the write-up. None was found by a check failing. Five have a retained
 or rebuildable bundle that the targeted verifier accepts and the current one rejects, and the targeted
 verifiers are kept unchanged in `gpu/prior-verifiers/` so each accept can be rerun; the second is described
 from the code.

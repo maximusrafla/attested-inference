@@ -1,6 +1,6 @@
 # Verifier changes after an independent code review (2026-10-09)
 
-An AI agent, given the repository and the report with a minimal brief, reviewed the verifier adversarially. It
+An independent reviewer, given the repository and the report with a minimal brief, reviewed the verifier adversarially. It
 built bundles from the retained evidence and tried to get the current verifier to accept one that violated a
 property the report claims. It found no such bundle: the quote, key binding and log replay held, and every
 retained forgery still rejected. It did find one default that was unsafe, two gaps in the wrapper script and
@@ -28,7 +28,7 @@ bundle the company controls produce an accept the report says it cannot.
 
 ## Re-verification of every retained bundle
 
-`reverify_all.py`, from `poc/`, runs one verifier over 46 bundles with the arguments the evidence READMEs use
+`reverify_all.py`, from the repository root, runs one verifier over 46 bundles with the arguments the evidence READMEs use
 (`--allow-expired-tokens` throughout): 45 retained, and the PCR 11 case built fresh by
 `../v8-verifier-fixes-2026-10-07/build_pcr11_case.py` (pass its output folder as the fourth argument). With run 3's
 accept bundle also run with its GPU token withheld, that is 47 runs, and 48 for the current verifier, which runs

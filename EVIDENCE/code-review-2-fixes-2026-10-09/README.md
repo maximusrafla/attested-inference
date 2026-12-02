@@ -27,7 +27,7 @@ The verifier grew from 436 to 460 lines. The version before this change had SHA-
 ## Tests
 
 `test_b3.py` builds four copies of run 3's accept bundle that differ only in `nras-token.json` and runs a given
-verifier on each (`python EVIDENCE/code-review-2-fixes-2026-10-09/test_b3.py <verifier> <out>`, from `poc/`):
+verifier on each (`python EVIDENCE/code-review-2-fixes-2026-10-09/test_b3.py <verifier> <out>`, from the repository root):
 
 | Case | Before (`b3-before.txt`) | After (`b3-after.txt`) |
 |---|---|---|

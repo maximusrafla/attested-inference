@@ -1,8 +1,9 @@
-"""Every measured occupancy figure in the report's Section 5.6, Table 2 and Appendix D, recomputed from the
+"""Every measured occupancy figure in the project's written report (not in this repository), Section 5.6,
+Table 2 and Appendix D, recomputed from the
 retained evidence and asserted against the figure the report states.
 
-Run from anywhere:  python poc/gpu/occupancy_stats.py
-Reads only retained files under poc/EVIDENCE/ and poc/gpu/gpuout/ and writes nothing; the retained output is
+Run from anywhere:  python gpu/occupancy_stats.py
+Reads only retained files under EVIDENCE/ and gpu/gpuout/ and writes nothing; the retained output is
 EVIDENCE/occupancy-reanalysis-2026-10-09/OUTPUT.txt. Every line marked "(report: ...)" is asserted, so a change
 in the evidence, or a report figure that drifts from it, fails loudly.
 

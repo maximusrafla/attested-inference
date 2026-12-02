@@ -64,7 +64,7 @@ customer data, and the artifact.
 
 Substrate: `Standard_NCC40ads_H100_v5`, eastus2, community-gallery VMI `cgpu-NCC-2204-base-image`.
 One NVIDIA H100 NVL (94 GB) inside an AMD SEV-SNP CVM. Driver 595.71.05, VBIOS 96.00.9F.00.04, CUDA 13.2,
-torch 2.13.0+cu130. Kernel `6.8.0-1058-azure-fde`. **1.36 GPU-hours, about $9.50 to $12 against a $150 cap.**
+torch 2.13.0+cu130. Kernel `6.8.0-1058-azure-fde`. **1.36 GPU-hours, about $9.50 to $12.**
 Phase A (all Tier 1 machinery built and validated first on a cheap vTPM box) cost under $1.
 
 ### Tier 0: the accelerator is inside the attested boundary
@@ -120,8 +120,7 @@ Riders, all three:
 - **(a) Clocks: locking WORKS in CC-On and the locked state IS externally queryable.** `nvidia-smi -lgc
  1200,1200` returned "All done" (exit 0), and `clocks.current.graphics` then read 1200 MHz against a
  1785 MHz max. `clocks.applications.graphics` returns "Requested functionality has been deprecated", so a
- verifier must read the current clock, not the applications clock. This is the measurement the Kimpson power
- paper's clock rung was left waiting on; both authoritative NVIDIA CC guides are silent on it.
+ verifier must read the current clock, not the applications clock. Both NVIDIA CC guides are silent on it.
 - **(b)(i) Profiling counters: refused, with a named error.** Nsight is absent from the image, so the probe went
  through CUPTI via torch.profiler: `CUPTI_ERROR_CONFIDENTIAL_COMPUTING_NOT_SUPPORTED (41)`, "CUPTI
  initialization failed", 0 CUDA events with device time.
@@ -296,8 +295,7 @@ The honest conclusion, and it is a negative one: an operator submitting undeclar
 from inside its own approved process is invisible to the file measurement, and while the contention
 signal is genuinely present, acting on it requires knowing how fast the device runs when nothing is
 stealing from it, which is a figure measured on the operator's own machine. That residual is
-precisely what the handoff map exists for, and power metering (Kimpson) is the instrument that has to
-carry it.
+precisely what needs evidence from outside the machine, such as power metering.
 
 ### The bound: what the handoff has to cover (added 2026-07-31)
 
@@ -719,7 +717,7 @@ in boot C. Gotcha (27): on a reused box the sequence's cleanup failed on the ser
 `tier1_sequence.sh`.
 
 **Cost:** about 39 minutes of VM time at $0.101/hour list, plus the disk and public IP for the same time:
-under $0.15, billed to the card (the sign-up credit had expired). Resource group deleted 09:58:53 UTC;
+under $0.15. Resource group deleted 09:58:53 UTC;
 `az vm list` empty afterwards. Running total: about 8.5 GPU-hours and roughly $75 across the GPU sessions,
 plus this CPU run.
 
